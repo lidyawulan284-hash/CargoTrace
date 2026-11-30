@@ -216,7 +216,7 @@ CREATED ──► BOOKED ──► PICKED_UP ──► IN_TRANSIT ──► DELI
    ```bash
    php artisan serve
    ```
-   Access the application at `http://localhost:8000` (Login / Dashboard) or `http://localhost:8000/tracking` (Public Tracking Portal).
+   Access the application at `http://localhost:8000` (Public Tracking Portal) or `http://localhost:8000/login` (Login / Dashboard).
 
 ---
 
