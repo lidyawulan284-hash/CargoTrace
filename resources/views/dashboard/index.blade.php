@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', __('ui.dashboard.title'))
 
@@ -194,8 +194,19 @@
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
                     <div class="text-[26px] 2xl:text-[28px] font-bold text-[#283B2D] leading-none tracking-tight">{{ $metrics['delivered'] ?? 0 }}</div>
+                    @php
+                        $fleetVal = (float) ($metrics['total_declared_value'] ?? 0);
+                        $isIdLocale = app()->getLocale() === 'id';
+                        if ($fleetVal >= 1_000_000_000) {
+                            $fleetValFormatted = number_format($fleetVal / 1_000_000_000, 2, ',', '.').($isIdLocale ? ' M' : 'B');
+                        } elseif ($fleetVal >= 1_000_000) {
+                            $fleetValFormatted = number_format($fleetVal / 1_000_000, 1, ',', '.').($isIdLocale ? ' Jt' : 'M');
+                        } else {
+                            $fleetValFormatted = number_format($fleetVal, 0, ',', '.');
+                        }
+                    @endphp
                     <span class="inline-flex items-center gap-1 mt-2 text-[10px] font-semibold text-[#344B3A] bg-[#E8EFE5] px-2 py-0.5 rounded-full whitespace-nowrap">
-                        {{ __('ui.dashboard.fleet_value', ['value' => number_format(($metrics['total_declared_value'] ?? 0) / 1000000, 2)]) }}
+                        {{ __('ui.dashboard.fleet_value', ['value' => $fleetValFormatted]) }}
                     </span>
                 </div>
                 <svg class="w-12 2xl:w-16 h-9 shrink-0" viewBox="0 0 64 36" fill="none" aria-hidden="true">

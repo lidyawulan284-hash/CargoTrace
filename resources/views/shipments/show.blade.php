@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', __('ui.shipments.show_title', ['number' => $shipment->shipment_number]))
 
@@ -355,7 +355,7 @@
                             <div class="flex items-center justify-between text-[11px] text-[#858477] pt-1">
                                 <span>{{ __('ui.common.qty') }}: <strong class="text-[#283B2D]">{{ $item->quantity }}</strong></span>
                                 <span>{{ number_format($item->weight_kg) }} kg</span>
-                                <span class="font-semibold text-[#344B3A]">${{ number_format($item->declared_value ?? 0) }}</span>
+                                <span class="font-semibold text-[#344B3A]">Rp {{ number_format($item->declared_value ?? 0, 0, ',', '.') }}</span>
                             </div>
                         </div>
                     @empty
@@ -370,7 +370,7 @@
                     </div>
                     <div class="flex items-center justify-between text-[#344B3A]">
                         <span>{{ __('ui.shipments.total_value_colon') }}</span>
-                        <span>${{ number_format($summary['total_declared_value'] ?? 0, 2) }}</span>
+                        <span>Rp {{ number_format($summary['total_declared_value'] ?? 0, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>
