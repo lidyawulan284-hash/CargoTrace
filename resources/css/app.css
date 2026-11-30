@@ -4,6 +4,54 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-forest-dark: #344B3A;
+    --color-forest: #405747;
+    --color-sage: #789477;
+    --color-sage-soft: #E8EFE5;
+    --color-sage-light: #BAC8AF;
+
+    --color-mocha: #A58B72;
+    --color-mocha-hover: #8E755D;
+    --color-latte: #D8C5AD;
+    --color-beige-warm: #E9DCCB;
+    --color-ivory: #F7F5EF;
+
+    --color-ink: #283B2D;
+    --color-ink-secondary: #858477;
+    --color-ink-muted: #A5A497;
+    --color-border-warm: #E5E1D6;
+
+    --color-status-success: #789477;
+    --color-status-warning: #C6A36E;
+    --color-status-danger: #C77C70;
+    --color-status-info: #6F91A7;
+}
+
+:root {
+    --ct-dark-forest: #344B3A;
+    --ct-forest: #405747;
+    --ct-sage: #789477;
+    --ct-soft-sage: #E8EFE5;
+    --ct-light-sage: #BAC8AF;
+    --ct-mocha: #A58B72;
+    --ct-mocha-hover: #8E755D;
+    --ct-latte: #D8C5AD;
+    --ct-warm-beige: #E9DCCB;
+    --ct-ivory: #F7F5EF;
+    --ct-white: #FFFFFF;
+    --ct-border: #E5E1D6;
+    --ct-text-primary: #283B2D;
+    --ct-text-secondary: #858477;
+    --ct-text-muted: #A5A497;
+    --ct-success: #789477;
+    --ct-warning: #C6A36E;
+    --ct-danger: #C77C70;
+    --ct-info: #6F91A7;
+    --ct-radius-card: 16px;
+    --ct-radius-hero: 18px;
+    --ct-shadow-card: 0 1px 2px rgba(40, 59, 45, 0.04), 0 4px 12px rgba(40, 59, 45, 0.03);
+    --ct-shadow-elevated: 0 8px 24px -4px rgba(40, 59, 45, 0.08), 0 2px 6px -1px rgba(40, 59, 45, 0.04);
 }

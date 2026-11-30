@@ -3,30 +3,32 @@
 @section('title', __('ui.locations.title'))
 
 @section('breadcrumb')
-    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#CBD5E1]"></i>
-    <span class="font-semibold text-[#172033]">{{ __('ui.nav.locations') }}</span>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-[#A5A497]"></i>
+    <span class="font-semibold text-[#283B2D]">{{ __('ui.nav.locations') }}</span>
 @endsection
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5">
 
-    <!-- Photographic Port Hub Header Banner -->
-    <div class="relative rounded-2xl overflow-hidden bg-[#172033] border border-[#E6EAF0] shadow-saas min-h-[145px] flex items-center">
-        <img src="{{ asset('images/port-hub-crane.jpg') }}"
-             onerror="this.src='{{ asset('images/roro-promo-card.png') }}'"
-             alt="International Automotive Port & Terminal"
-             class="absolute inset-0 w-full h-full object-cover object-center opacity-50">
-        <div class="absolute inset-0 bg-gradient-to-r from-[#172033] via-[#172033]/90 to-[#172033]/35"></div>
+    <!-- Soft Sage + Automotive Port Banner -->
+    <div class="relative rounded-[18px] overflow-hidden bg-[#E8EFE5] border border-[#D7E3D2] shadow-saas min-h-[148px] flex items-center">
+        <div class="hidden md:block absolute inset-y-0 right-0 w-[44%] pointer-events-none select-none">
+            <img src="{{ asset('images/port-hub-crane.jpg') }}"
+                 onerror="this.src='{{ asset('images/dashboard-hero-roro.jpg') }}'"
+                 alt="International Automotive Port & Terminal"
+                 class="w-full h-full object-cover object-center opacity-85">
+            <div class="absolute inset-0" style="background: linear-gradient(90deg, #E8EFE5 0%, rgba(232,239,229,0.90) 20%, rgba(232,239,229,0.22) 60%, rgba(52,75,58,0.12) 100%);"></div>
+        </div>
         <div class="relative z-10 w-full p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-extrabold text-white tracking-tight">{{ __('ui.locations.heading') }}</h1>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1">{{ __('ui.locations.subheading') }}</p>
+            <div class="max-w-xl">
+                <h1 class="text-2xl font-bold text-[#283B2D] tracking-tight">{{ __('ui.locations.heading') }}</h1>
+                <p class="text-xs sm:text-sm text-[#586A5C] mt-1">{{ __('ui.locations.subheading') }}</p>
             </div>
             @if(Auth::user()->isAdmin())
                 <button type="button" onclick="document.getElementById('addLocModal').classList.remove('hidden')"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer self-start sm:self-auto">
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#A58B72] hover:bg-[#8E755D] text-white text-xs font-semibold rounded-xl shadow-xs transition duration-200 cursor-pointer self-start sm:self-auto">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>{{ __('ui.locations.add_btn') }}</span>
+                    <span>{{ ltrim(__('ui.locations.add_btn'), '+ ') }}</span>
                 </button>
             @endif
         </div>
@@ -34,94 +36,96 @@
 
     <!-- 4 KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#F97316] flex items-center justify-center shrink-0">
-                <i data-lucide="map-pin" class="w-5 h-5"></i>
+        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
             </div>
             <div>
-                <div class="text-[11px] font-medium text-[#718096]">{{ __('ui.redesign.total_ports') }}</div>
-                <div class="text-xl font-extrabold text-[#172033]">{{ $stats['total'] ?? $locations->total() }}</div>
+                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.total_ports') }}</div>
+                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $locations->total() }}</div>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#10A37F] flex items-center justify-center shrink-0">
-                <i data-lucide="activity" class="w-5 h-5"></i>
+        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
+                <i data-lucide="activity" class="w-4.5 h-4.5"></i>
             </div>
             <div>
-                <div class="text-[11px] font-medium text-[#718096]">{{ __('ui.redesign.active_ports') }}</div>
-                <div class="text-xl font-extrabold text-[#172033]">{{ $stats['active'] ?? 0 }}</div>
+                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.active_ports') }}</div>
+                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['active'] ?? 0 }}</div>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#3B82F6] flex items-center justify-center shrink-0">
-                <i data-lucide="globe" class="w-5 h-5"></i>
+        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[#6F91A7]/15 text-[#4E7187] flex items-center justify-center shrink-0">
+                <i data-lucide="globe" class="w-4.5 h-4.5"></i>
             </div>
             <div>
-                <div class="text-[11px] font-medium text-[#718096]">{{ __('ui.redesign.countries_covered') }}</div>
-                <div class="text-xl font-extrabold text-[#172033]">{{ $stats['countries'] ?? 0 }}</div>
+                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.countries_covered') }}</div>
+                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['countries'] ?? 0 }}</div>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-[#172033]/5 text-[#172033] flex items-center justify-center shrink-0">
-                <i data-lucide="building-2" class="w-5 h-5"></i>
+        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-4.5 h-4.5"></i>
             </div>
             <div>
-                <div class="text-[11px] font-medium text-[#718096]">{{ __('ui.redesign.total_hubs') }}</div>
-                <div class="text-xl font-extrabold text-[#172033]">{{ $stats['hubs'] ?? 0 }}</div>
+                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.total_hubs') }}</div>
+                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['hubs'] ?? 0 }}</div>
             </div>
         </div>
     </div>
 
     <!-- Interactive Leaflet Network Map -->
-    <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-4">
-        <div class="flex items-center justify-between mb-3 px-1">
+    <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-5">
+        <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-                <i data-lucide="map" class="w-4 h-4 text-[#F97316]"></i>
-                <h2 class="text-sm font-bold text-[#172033]">{{ __('ui.redesign.interactive_hub_map') }}</h2>
+                <div class="w-7 h-7 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center">
+                    <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                </div>
+                <h2 class="text-sm font-bold text-[#283B2D]">{{ __('ui.redesign.interactive_hub_map') }}</h2>
             </div>
-            <span class="text-[11px] font-mono text-[#718096]">Leaflet.js &bull; OpenStreetMap</span>
+            <span class="text-[11px] font-mono text-[#858477]">Leaflet.js &bull; OpenStreetMap</span>
         </div>
-        <div id="hubsMapTileError" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">
+        <div id="hubsMapTileError" class="hidden mb-2 px-3 py-2 rounded-xl bg-[#E9DCCB]/70 border border-[#C6A36E]/50 text-[11px] text-[#6E542B] font-medium">
             {{ __('ui.shipments.map_tile_error') }}
         </div>
-        <div id="hubsNetworkMap" class="w-full h-64 sm:h-72 rounded-xl border border-[#E6EAF0]"></div>
+        <div id="hubsNetworkMap" class="w-full h-64 sm:h-72 rounded-[14px] border border-[#E5E1D6] ct-map-soft"></div>
     </div>
 
     <!-- Search, Filter & View Switcher Toolbar -->
-    <div class="bg-white p-4 rounded-2xl border border-[#E6EAF0] shadow-saas flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="bg-white p-4 rounded-[16px] border border-[#E5E1D6] shadow-saas flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <form method="GET" action="{{ route('locations.index') }}" class="flex flex-wrap items-center gap-2.5 text-xs flex-1">
             <div class="relative flex-1 min-w-[200px]">
-                <i data-lucide="search" class="w-4 h-4 text-[#718096] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <i data-lucide="search" class="w-4 h-4 text-[#858477] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('ui.redesign.search_locations') }}"
-                       class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0] focus:border-[#F97316] focus:outline-none">
+                       class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6] focus:border-[#789477] text-[#283B2D] placeholder-[#A5A497] focus:outline-none">
             </div>
-            <select name="country" class="px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0] focus:border-[#F97316] focus:outline-none">
+            <select name="country" class="px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6] focus:border-[#789477] text-[#283B2D] focus:outline-none">
                 <option value="">{{ __('ui.redesign.all_countries') }}</option>
                 @foreach($countries ?? [] as $country)
                     <option value="{{ $country }}" {{ request('country') === $country ? 'selected' : '' }}>{{ $country }}</option>
                 @endforeach
             </select>
-            <select name="type" class="px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0] focus:border-[#F97316] focus:outline-none">
+            <select name="type" class="px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6] focus:border-[#789477] text-[#283B2D] focus:outline-none">
                 <option value="">{{ __('ui.redesign.all_types') }}</option>
                 @foreach(['PORT', 'AIRPORT', 'WAREHOUSE', 'CUSTOMS_FACILITY', 'HUB'] as $locType)
                     <option value="{{ $locType }}" {{ request('type') === $locType ? 'selected' : '' }}>{{ __('ui.location_types.' . $locType) }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="px-4 py-2 bg-[#172033] hover:bg-[#1F2B44] text-white rounded-xl font-bold transition cursor-pointer">{{ __('ui.common.filter') }}</button>
-            <a href="{{ route('locations.index') }}" class="px-3 py-2 bg-[#F4F5F9] hover:bg-[#E6EAF0] text-[#172033] rounded-xl font-semibold transition">{{ __('ui.common.reset') }}</a>
+            <button type="submit" class="px-4 py-2 bg-[#344B3A] hover:bg-[#405747] text-white rounded-xl font-semibold transition cursor-pointer">{{ __('ui.common.filter') }}</button>
+            <a href="{{ route('locations.index') }}" class="px-3 py-2 bg-[#F7F5EF] hover:bg-[#E9DCCB]/70 text-[#283B2D] border border-[#E5E1D6] rounded-xl font-semibold transition">{{ __('ui.common.reset') }}</a>
         </form>
 
-        <div class="inline-flex items-center rounded-xl bg-[#F4F5F9] border border-[#E6EAF0] p-1 text-xs font-bold self-start lg:self-auto">
-            <button type="button" id="btnLocTable" onclick="setLocationsView('table')" class="px-3 py-1.5 rounded-lg bg-[#172033] text-white transition cursor-pointer">{{ __('ui.redesign.view_table') }}</button>
-            <button type="button" id="btnLocCards" onclick="setLocationsView('cards')" class="px-3 py-1.5 rounded-lg text-[#718096] hover:text-[#172033] transition cursor-pointer">{{ __('ui.redesign.view_cards') }}</button>
+        <div class="inline-flex items-center rounded-xl bg-[#F7F5EF] border border-[#E5E1D6] p-1 text-xs font-semibold self-start lg:self-auto">
+            <button type="button" id="btnLocTable" onclick="setLocationsView('table')" class="px-3 py-1.5 rounded-lg bg-[#344B3A] text-white transition cursor-pointer">{{ __('ui.redesign.view_table') }}</button>
+            <button type="button" id="btnLocCards" onclick="setLocationsView('cards')" class="px-3 py-1.5 rounded-lg text-[#858477] hover:text-[#283B2D] transition cursor-pointer">{{ __('ui.redesign.view_cards') }}</button>
         </div>
     </div>
 
     <!-- Table View -->
-    <div id="locationsTableView" class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas overflow-hidden">
+    <div id="locationsTableView" class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-[#F4F5F9] text-[#718096] uppercase text-[10px] font-bold tracking-wider border-b border-[#E6EAF0]">
+                <thead class="bg-[#F7F5EF] text-[#858477] uppercase text-[10px] font-semibold tracking-wider border-b border-[#E5E1D6]">
                     <tr>
                         <th class="px-5 py-3.5">{{ __('ui.locations.col_code') }}</th>
                         <th class="px-4 py-3.5">{{ __('ui.locations.col_name') }}</th>
@@ -133,48 +137,48 @@
                         <th class="px-5 py-3.5 text-right">{{ __('ui.common.actions') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#E6EAF0] font-medium text-[#172033]">
+                <tbody class="divide-y divide-[#E5E1D6]/80 font-medium text-[#283B2D]">
                     @forelse($locations as $l)
-                        <tr class="hover:bg-[#F4F5F9]/60 transition">
-                            <td class="px-5 py-3.5 font-mono font-extrabold text-[#F97316]">{{ $l->code }}</td>
-                            <td class="px-4 py-3.5 font-bold text-[#172033]">{{ $l->name }}</td>
+                        <tr class="hover:bg-[#F7F5EF]/70 transition">
+                            <td class="px-5 py-3.5 font-mono font-bold text-[#A58B72]">{{ $l->code }}</td>
+                            <td class="px-4 py-3.5 font-semibold text-[#283B2D]">{{ $l->name }}</td>
                             <td class="px-4 py-3.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $l->type === 'AIRPORT' ? 'bg-blue-50 text-[#3B82F6]' : 'bg-[#F4F5F9] text-[#172033]' }}">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase {{ $l->type === 'AIRPORT' ? 'bg-[#6F91A7]/15 text-[#48687E]' : 'bg-[#E8EFE5] text-[#344B3A]' }}">
                                     {{ __('ui.location_types.' . $l->type) }}
                                 </span>
                             </td>
                             <td class="px-4 py-3.5">{{ $l->city }}, {{ $l->country }}</td>
-                            <td class="px-4 py-3.5 font-mono text-[11px] text-[#718096]">
+                            <td class="px-4 py-3.5 font-mono text-[11px] text-[#858477]">
                                 {{ number_format($l->latitude, 4) }}, {{ number_format($l->longitude, 4) }}
                             </td>
                             <td class="px-4 py-3.5">
-                                <span class="font-bold text-[#3B82F6]">{{ __('ui.locations.out_label', ['count' => $l->outbound_shipments_count]) }}</span>
-                                <span class="text-[#CBD5E1] mx-1">/</span>
-                                <span class="font-bold text-[#10A37F]">{{ __('ui.locations.in_label', ['count' => $l->inbound_shipments_count]) }}</span>
+                                <span class="font-semibold text-[#4E7187]">{{ __('ui.locations.out_label', ['count' => $l->outbound_shipments_count]) }}</span>
+                                <span class="text-[#D8C5AD] mx-1">/</span>
+                                <span class="font-semibold text-[#344B3A]">{{ __('ui.locations.in_label', ['count' => $l->inbound_shipments_count]) }}</span>
                             </td>
                             <td class="px-4 py-3.5">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#10A37F]">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#10A37F]"></span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8EFE5] text-[#344B3A]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#789477]"></span>
                                     {{ __('ui.redesign.operational_status') }}
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
                                 <button type="button"
                                         onclick="openPortDetailModal(@js($l->code), @js($l->name), @js(__('ui.location_types.' . $l->type)), @js($l->city), @js($l->country), @js($l->address ?? __('ui.common.na')), @js(number_format($l->latitude, 5)), @js(number_format($l->longitude, 5)), {{ $l->outbound_shipments_count }}, {{ $l->inbound_shipments_count }})"
-                                        class="px-2.5 py-1 rounded-lg bg-[#FFF7ED] text-[#F97316] hover:bg-[#F97316] hover:text-white font-bold transition cursor-pointer">
+                                        class="px-2.5 py-1 rounded-xl bg-[#E8EFE5] text-[#344B3A] hover:bg-[#344B3A] hover:text-white font-semibold transition cursor-pointer">
                                     {{ __('ui.common.details') }}
                                 </button>
                                 @if(Auth::user()->isAdmin())
                                     <button type="button"
                                             onclick="openEditLocModal({{ $l->id }}, @js($l->code), @js($l->type), @js($l->name), @js($l->city), @js($l->country), @js($l->latitude), @js($l->longitude))"
-                                            class="px-2.5 py-1 rounded-lg bg-[#F4F5F9] hover:bg-[#E6EAF0] text-[#172033] font-bold transition cursor-pointer">
+                                            class="px-2.5 py-1 rounded-xl bg-[#F7F5EF] hover:bg-[#E9DCCB]/70 text-[#283B2D] border border-[#E5E1D6] font-semibold transition cursor-pointer">
                                         {{ __('ui.common.edit') }}
                                     </button>
                                     <form method="POST" action="{{ route('locations.destroy', $l->id) }}" class="inline"
                                           onsubmit="return confirm(@js(__('ui.locations.confirm_delete', ['name' => $l->name])));">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-[#F04452] text-[#F04452] hover:text-white font-bold transition cursor-pointer">
+                                        <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#F6E6E3] hover:bg-[#C77C70] text-[#A45549] hover:text-white font-semibold transition cursor-pointer">
                                             {{ __('ui.common.delete') }}
                                         </button>
                                     </form>
@@ -183,7 +187,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-10 text-center text-[#718096]">{{ __('ui.locations.empty') }}</td>
+                            <td colspan="8" class="px-5 py-10 text-center text-[#858477]">{{ __('ui.locations.empty') }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -191,7 +195,7 @@
         </div>
 
         @if($locations->hasPages())
-            <div class="p-4 border-t border-[#E6EAF0] bg-[#F4F5F9]/40">
+            <div class="p-4 border-t border-[#E5E1D6] bg-[#F7F5EF]/50">
                 {{ $locations->links() }}
             </div>
         @endif
@@ -200,72 +204,68 @@
     <!-- Card View -->
     <div id="locationsCardView" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @forelse($locations as $l)
-            <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-saas p-5 flex flex-col justify-between space-y-3 hover:border-[#F97316]/50 transition">
+            <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-5 flex flex-col justify-between space-y-3 hover:border-[#BAC8AF] transition">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <span class="font-mono text-xs font-extrabold text-[#F97316]">{{ $l->code }}</span>
-                        <h3 class="text-sm font-extrabold text-[#172033] mt-0.5">{{ $l->name }}</h3>
-                        <p class="text-xs text-[#718096] mt-0.5">{{ $l->city }}, {{ $l->country }}</p>
+                        <span class="font-mono text-xs font-bold text-[#A58B72]">{{ $l->code }}</span>
+                        <h3 class="text-sm font-bold text-[#283B2D] mt-0.5">{{ $l->name }}</h3>
+                        <p class="text-xs text-[#858477] mt-0.5">{{ $l->city }}, {{ $l->country }}</p>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#F4F5F9] text-[#172033]">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#E8EFE5] text-[#344B3A]">
                         {{ __('ui.location_types.' . $l->type) }}
                     </span>
                 </div>
-                <div class="pt-3 border-t border-[#E6EAF0] flex items-center justify-between text-xs">
-                    <span class="font-mono text-[11px] text-[#718096]">{{ number_format($l->latitude, 4) }}, {{ number_format($l->longitude, 4) }}</span>
-                    <span class="font-bold text-[#10A37F]">{{ $l->outbound_shipments_count + $l->inbound_shipments_count }} {{ __('ui.common.units_lower') }}</span>
+                <div class="pt-3 border-t border-[#E5E1D6] flex items-center justify-between text-xs">
+                    <span class="font-mono text-[11px] text-[#858477]">{{ number_format($l->latitude, 4) }}, {{ number_format($l->longitude, 4) }}</span>
+                    <span class="font-semibold text-[#344B3A]">{{ $l->outbound_shipments_count + $l->inbound_shipments_count }} {{ __('ui.common.units_lower') }}</span>
                 </div>
             </div>
         @empty
-            <div class="col-span-full bg-white rounded-2xl border border-[#E6EAF0] py-12 text-center text-xs text-[#718096]">{{ __('ui.locations.empty') }}</div>
+            <div class="col-span-full bg-white rounded-[16px] border border-[#E5E1D6] py-12 text-center text-xs text-[#858477]">{{ __('ui.locations.empty') }}</div>
         @endforelse
     </div>
 
 </div>
 
 <!-- Port Details Modal -->
-<div id="portDetailModal" class="fixed inset-0 bg-[#172033]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-2xl max-w-md w-full p-6 text-xs space-y-4">
-        <div class="flex items-center justify-between border-b border-[#E6EAF0] pb-3">
-            <h3 class="text-base font-extrabold text-[#172033]" id="portDetailName">{{ __('ui.redesign.port_details') }}</h3>
-            <button type="button" onclick="document.getElementById('portDetailModal').classList.add('hidden')" class="text-[#718096] hover:text-[#172033]">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+<div id="portDetailModal" class="fixed inset-0 bg-[#283B2D]/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-[#E5E1D6] shadow-saas-md max-w-md w-full p-6 text-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E5E1D6] pb-3">
+            <h3 class="text-base font-bold text-[#283B2D]" id="portDetailName">{{ __('ui.redesign.port_details') }}</h3>
+            <button type="button" onclick="document.getElementById('portDetailModal').classList.add('hidden')" class="text-[#858477] hover:text-[#283B2D] cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <div class="space-y-2">
-            <div class="flex justify-between py-1.5 border-b border-[#E6EAF0]"><span class="text-[#718096]">UN/LOCODE</span><strong class="font-mono text-[#F97316]" id="portDetailCode"></strong></div>
-            <div class="flex justify-between py-1.5 border-b border-[#E6EAF0]"><span class="text-[#718096]">{{ __('ui.locations.col_type') }}</span><strong class="text-[#172033]" id="portDetailType"></strong></div>
-            <div class="flex justify-between py-1.5 border-b border-[#E6EAF0]"><span class="text-[#718096]">{{ __('ui.locations.col_city_country') }}</span><strong class="text-[#172033]" id="portDetailLocation"></strong></div>
-            <div class="flex justify-between py-1.5 border-b border-[#E6EAF0]"><span class="text-[#718096]">{{ __('ui.locations.col_geo') }}</span><strong class="font-mono text-[#172033]" id="portDetailGeo"></strong></div>
-            <div class="flex justify-between py-1.5"><span class="text-[#718096]">{{ __('ui.redesign.capacity_label') }}</span><strong class="text-[#10A37F]" id="portDetailThroughput"></strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#E5E1D6]"><span class="text-[#858477]">UN/LOCODE</span><strong class="font-mono text-[#A58B72]" id="portDetailCode"></strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#E5E1D6]"><span class="text-[#858477]">{{ __('ui.locations.col_type') }}</span><strong class="text-[#283B2D]" id="portDetailType"></strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#E5E1D6]"><span class="text-[#858477]">{{ __('ui.locations.col_city_country') }}</span><strong class="text-[#283B2D]" id="portDetailLocation"></strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#E5E1D6]"><span class="text-[#858477]">{{ __('ui.locations.col_geo') }}</span><strong class="font-mono text-[#283B2D]" id="portDetailGeo"></strong></div>
+            <div class="flex justify-between py-1.5"><span class="text-[#858477]">{{ __('ui.redesign.capacity_label') }}</span><strong class="text-[#344B3A]" id="portDetailThroughput"></strong></div>
         </div>
         <div class="flex justify-end pt-2">
-            <button type="button" onclick="document.getElementById('portDetailModal').classList.add('hidden')" class="px-4 py-2 bg-[#172033] text-white font-bold rounded-xl cursor-pointer">{{ __('ui.common.close') }}</button>
+            <button type="button" onclick="document.getElementById('portDetailModal').classList.add('hidden')" class="px-4 py-2 bg-[#344B3A] text-white font-semibold rounded-xl cursor-pointer">{{ __('ui.common.close') }}</button>
         </div>
     </div>
 </div>
 
-<!-- Admin Add Location Modal -->
+<!-- Admin Add & Edit Location Modals -->
 @if(Auth::user()->isAdmin())
-<div id="addLocModal" class="fixed inset-0 bg-[#172033]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-2xl max-w-md w-full p-6 text-xs space-y-4">
-        <div class="flex items-center justify-between border-b border-[#E6EAF0] pb-3">
-            <h3 class="text-base font-extrabold text-[#172033]">{{ __('ui.locations.modal_title') }}</h3>
-            <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="text-[#718096] hover:text-[#172033]">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+<div id="addLocModal" class="fixed inset-0 bg-[#283B2D]/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-[#E5E1D6] shadow-saas-md max-w-md w-full p-6 text-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E5E1D6] pb-3">
+            <h3 class="text-base font-bold text-[#283B2D]">{{ __('ui.locations.modal_title') }}</h3>
+            <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="text-[#858477] hover:text-[#283B2D] cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
 
         <form method="POST" action="{{ route('locations.store') }}" class="space-y-3">
             @csrf
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_code') }}</label>
-                    <input type="text" name="code" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0] uppercase font-mono" placeholder="e.g. IDTPP">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_code') }}</label>
+                    <input type="text" name="code" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6] uppercase font-mono" placeholder="e.g. IDTPP">
                 </div>
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_type') }}</label>
-                    <select name="type" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_type') }}</label>
+                    <select name="type" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                         @foreach(['PORT', 'AIRPORT', 'WAREHOUSE', 'CUSTOMS_FACILITY', 'HUB'] as $locType)
                             <option value="{{ $locType }}">{{ __('ui.location_types.' . $locType) }}</option>
                         @endforeach
@@ -273,52 +273,49 @@
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_name') }}</label>
-                <input type="text" name="name" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]" placeholder="e.g. Jakarta / Tanjung Priok Car Terminal">
+                <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_name') }}</label>
+                <input type="text" name="name" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]" placeholder="e.g. Jakarta / Tanjung Priok Car Terminal">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_city') }}</label>
-                    <input type="text" id="addLocCity" name="city" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]" placeholder="Jakarta">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_city') }}</label>
+                    <input type="text" id="addLocCity" name="city" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]" placeholder="Jakarta">
                 </div>
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_country') }}</label>
-                    <input type="text" id="addLocCountry" name="country" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]" placeholder="Indonesia">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_country') }}</label>
+                    <input type="text" id="addLocCountry" name="country" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]" placeholder="Indonesia">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_lat') }}</label>
-                    <input type="number" step="0.0000001" id="addLocLat" name="latitude" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]" placeholder="-6.0967">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_lat') }}</label>
+                    <input type="number" step="0.0000001" id="addLocLat" name="latitude" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]" placeholder="-6.0967">
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block font-bold text-[#172033]">{{ __('ui.locations.field_lng') }}</label>
-                        <button type="button" id="addLocGeocodeBtn" onclick="geocodeLocation('addLocCity', 'addLocCountry', 'addLocLat', 'addLocLng', 'addLocGeocodeBtn', 'addLocGeocodeMsg')" class="text-[10px] font-bold text-[#F97316] hover:text-[#EA580C] underline cursor-pointer">
+                        <label class="block font-semibold text-[#283B2D]">{{ __('ui.locations.field_lng') }}</label>
+                        <button type="button" id="addLocGeocodeBtn" onclick="geocodeLocation('addLocCity', 'addLocCountry', 'addLocLat', 'addLocLng', 'addLocGeocodeBtn', 'addLocGeocodeMsg')" class="text-[10px] font-semibold text-[#A58B72] hover:text-[#344B3A] underline cursor-pointer">
                             {{ __('ui.shipments.lookup_coords_btn') }}
                         </button>
                     </div>
-                    <input type="number" step="0.0000001" id="addLocLng" name="longitude" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]" placeholder="106.8858">
+                    <input type="number" step="0.0000001" id="addLocLng" name="longitude" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]" placeholder="106.8858">
                 </div>
             </div>
-            <p id="addLocGeocodeMsg" class="hidden text-[10px] text-[#F59E0B] font-medium"></p>
+            <p id="addLocGeocodeMsg" class="hidden text-[10px] text-[#8A6936] font-medium"></p>
 
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="px-4 py-2 border border-[#E6EAF0] rounded-xl font-semibold text-[#718096]">{{ __('ui.common.cancel') }}</button>
-                <button type="submit" class="px-5 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-xl font-bold cursor-pointer">{{ __('ui.locations.save_btn') }}</button>
+                <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="px-4 py-2 border border-[#E5E1D6] rounded-xl font-semibold text-[#858477] cursor-pointer">{{ __('ui.common.cancel') }}</button>
+                <button type="submit" class="px-5 py-2 bg-[#A58B72] hover:bg-[#8E755D] text-white rounded-xl font-semibold cursor-pointer">{{ __('ui.locations.save_btn') }}</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Admin Edit Location Modal -->
-<div id="editLocModal" class="fixed inset-0 bg-[#172033]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-[#E6EAF0] shadow-2xl max-w-md w-full p-6 text-xs space-y-4">
-        <div class="flex items-center justify-between border-b border-[#E6EAF0] pb-3">
-            <h3 class="text-base font-extrabold text-[#172033]">{{ __('ui.locations.edit_modal_title') }}</h3>
-            <button type="button" onclick="document.getElementById('editLocModal').classList.add('hidden')" class="text-[#718096] hover:text-[#172033]">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+<div id="editLocModal" class="fixed inset-0 bg-[#283B2D]/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-[#E5E1D6] shadow-saas-md max-w-md w-full p-6 text-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-[#E5E1D6] pb-3">
+            <h3 class="text-base font-bold text-[#283B2D]">{{ __('ui.locations.edit_modal_title') }}</h3>
+            <button type="button" onclick="document.getElementById('editLocModal').classList.add('hidden')" class="text-[#858477] hover:text-[#283B2D] cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
 
         <form id="editLocForm" method="POST" action="" class="space-y-3">
@@ -326,12 +323,12 @@
             @method('PATCH')
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_code') }}</label>
-                    <input type="text" id="editLocCode" name="code" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0] uppercase font-mono">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_code') }}</label>
+                    <input type="text" id="editLocCode" name="code" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6] uppercase font-mono">
                 </div>
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_type') }}</label>
-                    <select id="editLocType" name="type" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_type') }}</label>
+                    <select id="editLocType" name="type" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                         @foreach(['PORT', 'AIRPORT', 'WAREHOUSE', 'CUSTOMS_FACILITY', 'HUB'] as $locType)
                             <option value="{{ $locType }}">{{ __('ui.location_types.' . $locType) }}</option>
                         @endforeach
@@ -339,39 +336,39 @@
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_name') }}</label>
-                <input type="text" id="editLocName" name="name" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_name') }}</label>
+                <input type="text" id="editLocName" name="name" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_city') }}</label>
-                    <input type="text" id="editLocCity" name="city" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_city') }}</label>
+                    <input type="text" id="editLocCity" name="city" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                 </div>
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_country') }}</label>
-                    <input type="text" id="editLocCountry" name="country" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_country') }}</label>
+                    <input type="text" id="editLocCountry" name="country" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-[#172033] mb-1">{{ __('ui.locations.field_lat') }}</label>
-                    <input type="number" step="0.0000001" id="editLocLat" name="latitude" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <label class="block font-semibold text-[#283B2D] mb-1">{{ __('ui.locations.field_lat') }}</label>
+                    <input type="number" step="0.0000001" id="editLocLat" name="latitude" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block font-bold text-[#172033]">{{ __('ui.locations.field_lng') }}</label>
-                        <button type="button" id="editLocGeocodeBtn" onclick="geocodeLocation('editLocCity', 'editLocCountry', 'editLocLat', 'editLocLng', 'editLocGeocodeBtn', 'editLocGeocodeMsg')" class="text-[10px] font-bold text-[#F97316] hover:text-[#EA580C] underline cursor-pointer">
+                        <label class="block font-semibold text-[#283B2D]">{{ __('ui.locations.field_lng') }}</label>
+                        <button type="button" id="editLocGeocodeBtn" onclick="geocodeLocation('editLocCity', 'editLocCountry', 'editLocLat', 'editLocLng', 'editLocGeocodeBtn', 'editLocGeocodeMsg')" class="text-[10px] font-semibold text-[#A58B72] hover:text-[#344B3A] underline cursor-pointer">
                             {{ __('ui.shipments.lookup_coords_btn') }}
                         </button>
                     </div>
-                    <input type="number" step="0.0000001" id="editLocLng" name="longitude" required class="w-full px-3 py-2 rounded-xl bg-[#F4F5F9] focus:bg-white border border-[#E6EAF0]">
+                    <input type="number" step="0.0000001" id="editLocLng" name="longitude" required class="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] focus:bg-white border border-[#E5E1D6]">
                 </div>
             </div>
-            <p id="editLocGeocodeMsg" class="hidden text-[10px] text-[#F59E0B] font-medium"></p>
+            <p id="editLocGeocodeMsg" class="hidden text-[10px] text-[#8A6936] font-medium"></p>
 
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="document.getElementById('editLocModal').classList.add('hidden')" class="px-4 py-2 border border-[#E6EAF0] rounded-xl font-semibold text-[#718096]">{{ __('ui.common.cancel') }}</button>
-                <button type="submit" class="px-5 py-2 bg-[#F97316] hover:bg-[#EA580C] text-white rounded-xl font-bold cursor-pointer">{{ __('ui.common.save_changes') }}</button>
+                <button type="button" onclick="document.getElementById('editLocModal').classList.add('hidden')" class="px-4 py-2 border border-[#E5E1D6] rounded-xl font-semibold text-[#858477] cursor-pointer">{{ __('ui.common.cancel') }}</button>
+                <button type="submit" class="px-5 py-2 bg-[#A58B72] hover:bg-[#8E755D] text-white rounded-xl font-semibold cursor-pointer">{{ __('ui.common.save_changes') }}</button>
             </div>
         </form>
     </div>
@@ -407,17 +404,17 @@ function setLocationsView(mode) {
     if (mode === 'cards') {
         tableEl?.classList.add('hidden');
         cardEl?.classList.remove('hidden');
-        btnCards?.classList.add('bg-[#172033]', 'text-white');
-        btnCards?.classList.remove('text-[#718096]');
-        btnTable?.classList.remove('bg-[#172033]', 'text-white');
-        btnTable?.classList.add('text-[#718096]');
+        btnCards?.classList.add('bg-[#344B3A]', 'text-white');
+        btnCards?.classList.remove('text-[#858477]');
+        btnTable?.classList.remove('bg-[#344B3A]', 'text-white');
+        btnTable?.classList.add('text-[#858477]');
     } else {
         cardEl?.classList.add('hidden');
         tableEl?.classList.remove('hidden');
-        btnTable?.classList.add('bg-[#172033]', 'text-white');
-        btnTable?.classList.remove('text-[#718096]');
-        btnCards?.classList.remove('bg-[#172033]', 'text-white');
-        btnCards?.classList.add('text-[#718096]');
+        btnTable?.classList.add('bg-[#344B3A]', 'text-white');
+        btnTable?.classList.remove('text-[#858477]');
+        btnCards?.classList.remove('bg-[#344B3A]', 'text-white');
+        btnCards?.classList.add('text-[#858477]');
     }
 }
 
@@ -497,19 +494,19 @@ document.addEventListener('DOMContentLoaded', function () {
     HUB_LOCATIONS.forEach(loc => {
         if (!loc.lat && !loc.lng) return;
         bounds.push([loc.lat, loc.lng]);
-        const color = loc.type === 'AIRPORT' ? '#3B82F6' : '#F97316';
+        const color = loc.type === 'AIRPORT' ? '#A58B72' : '#344B3A';
         const icon = L.divIcon({
             className: 'hub-pin',
-            html: `<div style="background:${color};width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(23,32,51,0.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:800;">${escapeHtml(loc.code.slice(0, 2))}</div>`,
+            html: `<div style="background:${color};width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(40,59,45,0.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:700;">${escapeHtml(loc.code.slice(0, 2))}</div>`,
             iconSize: [24, 24],
             iconAnchor: [12, 12]
         });
         L.marker([loc.lat, loc.lng], { icon }).addTo(map).bindPopup(`
             <div style="font-size:12px;min-width:170px;">
-                <strong style="color:#172033;">${escapeHtml(loc.name)}</strong><br/>
-                <span style="color:#F97316;font-weight:700;font-family:monospace;">${escapeHtml(loc.code)}</span> &bull; ${escapeHtml(loc.type)}<br/>
-                <span style="color:#718096;">${escapeHtml(loc.city)}, ${escapeHtml(loc.country)}</span><br/>
-                <span style="color:#10A37F;font-weight:600;">${loc.outbound} out / ${loc.inbound} in</span>
+                <strong style="color:#283B2D;">${escapeHtml(loc.name)}</strong><br/>
+                <span style="color:#A58B72;font-weight:700;font-family:monospace;">${escapeHtml(loc.code)}</span> &bull; ${escapeHtml(loc.type)}<br/>
+                <span style="color:#858477;">${escapeHtml(loc.city)}, ${escapeHtml(loc.country)}</span><br/>
+                <span style="color:#344B3A;font-weight:600;">${loc.outbound} out / ${loc.inbound} in</span>
             </div>
         `);
     });

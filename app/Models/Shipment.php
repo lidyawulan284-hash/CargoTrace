@@ -35,7 +35,7 @@ class Shipment extends Model
         self::STATUS_CANCELLED,
     ];
 
-    // Status transition rules (Slide 6)
+    // Allowed shipment status transitions
     public const TRANSITIONS = [
         self::STATUS_CREATED => [self::STATUS_BOOKED, self::STATUS_CANCELLED],
         self::STATUS_BOOKED => [self::STATUS_PICKED_UP, self::STATUS_CANCELLED],
