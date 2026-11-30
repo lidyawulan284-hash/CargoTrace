@@ -166,7 +166,7 @@ CREATED ──► BOOKED ──► PICKED_UP ──► IN_TRANSIT ──► DELI
 
 ### Prerequisites
 - **PHP 8.3+** with `pdo_mysql`, `curl`, `mbstring`, `openssl`, `fileinfo`
-- **Composer 2.x**
+- **Composer 2.x** and **Node.js 20+ / npm**
 - **MySQL 8.0+** or **MariaDB 10.4+** (e.g., XAMPP / Laragon / Docker)
 
 ### Steps
@@ -175,6 +175,8 @@ CREATED ──► BOOKED ──► PICKED_UP ──► IN_TRANSIT ──► DELI
    git clone https://github.com/lidyawulan284-hash/CargoTrace.git
    cd CargoTrace
    composer install
+   npm install
+   npm run build
    ```
 
 2. **Create environment file and generate application key**:
@@ -219,7 +221,7 @@ CREATED ──► BOOKED ──► PICKED_UP ──► IN_TRANSIT ──► DELI
 
 ## Demo Accounts
 
-All seeded accounts use the password **`password`**. One-click evaluator login buttons are available on the Login and Public Tracking pages (controlled via `CARGOTRACE_DEMO_LOGIN_ENABLED`).
+All seeded accounts use the password **`password`**. Quick demo login buttons are available on the Login and Public Tracking pages (controlled via `CARGOTRACE_DEMO_LOGIN_ENABLED`).
 
 | Role | Email | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
@@ -316,7 +318,7 @@ CargoTrace is deployed on **Vercel** (`vercel-php@0.7.4` via `vercel.json` + `ap
    php artisan route:cache
    php artisan view:cache
    ```
-3. Verify health endpoint: `GET /up` returns HTTP `200` (`{"status":"up"}`).
+3. Verify health endpoint: `GET /up` returns HTTP `200`.
 
 ---
 

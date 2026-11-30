@@ -29,7 +29,7 @@ return new class extends Migration
             // Status: CREATED, BOOKED, PICKED_UP, IN_TRANSIT, DELIVERED, CANCELLED
             $table->string('status', 30)->default('CREATED')->index();
 
-            // Deterministic Delay Evaluation (Slide 8)
+            // Delay evaluation fields
             $table->boolean('is_delayed')->default(false)->index();
             $table->integer('delay_hours')->default(0);
             $table->string('delay_severity', 20)->default('NONE'); // NONE, LOW, MEDIUM, HIGH

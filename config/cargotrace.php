@@ -25,10 +25,10 @@ return [
 
     // External Geocoding API configuration (OpenStreetMap Nominatim)
     'geocoding_api_url' => env('CARGOTRACE_GEOCODING_API_URL', 'https://nominatim.openstreetmap.org/search'),
-    'geocoding_user_agent' => env('CARGOTRACE_GEOCODING_USER_AGENT', 'CargoTrace/1.0 (Educational Logistics Portfolio)'),
+    'geocoding_user_agent' => env('CARGOTRACE_GEOCODING_USER_AGENT', 'CargoTrace/1.0'),
     'geocoding_timeout_seconds' => (int) env('CARGOTRACE_GEOCODING_TIMEOUT', 4),
 
-    // Demo 1-click evaluator login toggle (disable in strict production if needed)
+    // Demo quick login toggle (disable in production if not needed)
     'demo_login_enabled' => (bool) env('CARGOTRACE_DEMO_LOGIN_ENABLED', true),
 
     // Supported automotive cargo categories
