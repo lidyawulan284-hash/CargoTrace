@@ -41,19 +41,108 @@
 
             <div class="flex items-center gap-2.5">
                 <x-language-switcher />
-                @auth
-                    <a href="{{ route('dashboard') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-[#344B3A] hover:bg-[#405747] text-white text-xs font-semibold rounded-xl transition">
-                        <span>{{ __('ui.public.ops_dashboard') }}</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="hidden sm:inline-block px-3.5 py-2 text-xs font-semibold text-[#283B2D] hover:text-[#A58B72] transition">
-                        {{ __('ui.public.login') }}
-                    </a>
-                    <a href="{{ route('register') }}" class="hidden sm:inline-flex items-center px-4 py-2 bg-[#344B3A] hover:bg-[#405747] text-white text-xs font-semibold rounded-xl transition">
-                        {{ __('ui.public.register') }}
-                    </a>
-                @endauth
+
+                <!-- Top-Right Account / Login & Quick Role Switch Dropdown -->
+                <div class="relative" id="publicAccountMenuContainer">
+                    <button type="button" id="publicAccountMenuBtn"
+                            class="flex items-center gap-2.5 py-1 pl-1 pr-2.5 rounded-full bg-white hover:bg-[#F7F5EF] border border-[#E5E1D6] transition duration-200 focus:outline-none cursor-pointer">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#344B3A] text-white font-semibold text-xs flex items-center justify-center ring-2 ring-[#BAC8AF] overflow-hidden shrink-0">
+                            @if(Auth::check() && Auth::user()->isAdmin() && file_exists(public_path('images/admin-avatar.png')))
+                                <img src="{{ asset('images/admin-avatar.png') }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                            @elseif(Auth::check())
+                                {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                            @else
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                            @endif
+                        </div>
+                        <div class="hidden sm:flex flex-col text-left">
+                            <span class="text-xs font-semibold text-[#283B2D] flex items-center gap-1 leading-tight">
+                                <span>{{ Auth::check() ? Auth::user()->name : __('ui.public.login') }}</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#858477]"></i>
+                            </span>
+                            <span class="text-[10.5px] text-[#858477] font-medium leading-none mt-0.5">
+                                {{ Auth::check() ? __('ui.roles.' . Auth::user()->role) : __('ui.header.visitor') }}
+                            </span>
+                        </div>
+                    </button>
+
+                    <div id="publicAccountDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white border border-[#E5E1D6] rounded-2xl shadow-saas-md py-2 z-50 text-xs text-[#283B2D]">
+                        @auth
+                            <div class="px-4 py-2.5 border-b border-[#E5E1D6]">
+                                <p class="font-semibold text-[#283B2D] truncate">{{ Auth::user()->name }}</p>
+                                <p class="text-[11px] text-[#858477] truncate">{{ Auth::user()->email }}</p>
+                            </div>
+
+                            <div class="px-2 py-1.5 border-b border-[#E5E1D6]">
+                                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F7F5EF] font-semibold text-[#344B3A] transition">
+                                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#789477]"></i>
+                                    <span>{{ __('ui.public.ops_dashboard') }}</span>
+                                </a>
+                                <a href="{{ route('settings.index', ['tab' => 'profile']) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F7F5EF] font-medium text-[#283B2D] transition">
+                                    <i data-lucide="user-cog" class="w-4 h-4 text-[#858477]"></i>
+                                    <span>{{ __('ui.settings.tab_profile') }}</span>
+                                </a>
+                                <a href="{{ route('settings.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F7F5EF] font-medium text-[#283B2D] transition">
+                                    <i data-lucide="settings" class="w-4 h-4 text-[#858477]"></i>
+                                    <span>{{ __('ui.nav.settings') }}</span>
+                                </a>
+                            </div>
+                        @else
+                            <div class="px-2 py-1.5 border-b border-[#E5E1D6]">
+                                <a href="{{ route('login') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F7F5EF] font-semibold text-[#344B3A] transition">
+                                    <i data-lucide="log-in" class="w-4 h-4 text-[#789477]"></i>
+                                    <span>{{ __('ui.public.login') }}</span>
+                                </a>
+                                <a href="{{ route('register') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F7F5EF] font-medium text-[#283B2D] transition">
+                                    <i data-lucide="user-plus" class="w-4 h-4 text-[#858477]"></i>
+                                    <span>{{ __('ui.public.register') }}</span>
+                                </a>
+                            </div>
+                        @endauth
+
+                        @if(config('cargotrace.demo_login_enabled', true))
+                            <div class="px-2 py-1.5 {{ Auth::check() ? 'border-b border-[#E5E1D6]' : '' }}">
+                                <div class="px-3 py-1 text-[10px] font-semibold text-[#A5A497] uppercase tracking-wider">
+                                    {{ Auth::check() ? __('ui.header.quick_role_switch') : __('ui.public.demo_ribbon_title') }}
+                                </div>
+                                <form method="POST" action="{{ route('demo.login', 'admin') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                        <span class="w-2 h-2 rounded-full bg-[#344B3A]"></span>
+                                        <span>{{ __('ui.header.role_admin') }}</span>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('demo.login', 'operator') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                        <span class="w-2 h-2 rounded-full bg-[#789477]"></span>
+                                        <span>{{ __('ui.header.role_operator') }}</span>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('demo.login', 'customer') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                        <span class="w-2 h-2 rounded-full bg-[#A58B72]"></span>
+                                        <span>{{ __('ui.header.role_customer') }}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+
+                        @auth
+                            <div class="px-2 pt-1.5">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-[#A5584C] hover:bg-[#C77C70]/12 font-semibold transition flex items-center gap-2 cursor-pointer">
+                                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        <span>{{ __('ui.header.log_out') }}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        @endauth
+                    </div>
+                </div>
+
                 <button type="button" id="publicNavToggle" class="md:hidden p-2 rounded-xl border border-[#E5E1D6] bg-white text-[#283B2D] cursor-pointer" aria-label="{{ __('ui.public.open_nav_aria') }}">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
@@ -127,25 +216,6 @@
                         <span class="text-xs font-mono text-[#E8EFE5]">CT-2026-RORO-8841</span>
                     @endforelse
                 </div>
-
-                <!-- Demo Role Bar -->
-                @if(config('cargotrace.demo_login_enabled', true))
-                    <div class="pt-4 border-t border-white/15 flex flex-wrap items-center gap-2.5 text-xs">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#BAC8AF]">{{ __('ui.public.demo_ribbon_title') }}:</span>
-                        <form method="POST" action="{{ route('demo.login', 'admin') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition cursor-pointer">Admin</button>
-                        </form>
-                        <form method="POST" action="{{ route('demo.login', 'operator') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition cursor-pointer">Operator</button>
-                        </form>
-                        <form method="POST" action="{{ route('demo.login', 'customer') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#D8C5AD] font-semibold border border-white/15 transition cursor-pointer">{{ __('ui.roles.customer') }}</button>
-                        </form>
-                    </div>
-                @endif
             </div>
         </div>
     </section>
@@ -461,10 +531,31 @@
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (window.lucide) lucide.createIcons();
+
         const toggleBtn = document.getElementById('publicNavToggle');
         const mobileMenu = document.getElementById('publicNavMobile');
         if (toggleBtn && mobileMenu) {
             toggleBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        }
+
+        const accountBtn = document.getElementById('publicAccountMenuBtn');
+        const accountDropdown = document.getElementById('publicAccountDropdown');
+        const accountContainer = document.getElementById('publicAccountMenuContainer');
+        if (accountBtn && accountDropdown && accountContainer) {
+            accountBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                accountDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (event) => {
+                if (!accountContainer.contains(event.target)) {
+                    accountDropdown.classList.add('hidden');
+                }
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    accountDropdown.classList.add('hidden');
+                }
+            });
         }
     });
     </script>

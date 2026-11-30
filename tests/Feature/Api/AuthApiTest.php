@@ -123,7 +123,7 @@ class AuthApiTest extends TestCase
 
     public function test_api_docs_page_and_postman_download_work_for_authenticated_users(): void
     {
-        $this->get('/api-docs')->assertRedirect('/');
+        $this->get('/api-docs')->assertRedirect('/login');
 
         $user = User::factory()->create(['role' => 'admin']);
 

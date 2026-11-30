@@ -27,21 +27,12 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_user_can_login_via_root_post(): void
+    public function test_root_url_displays_public_tracking_page(): void
     {
-        $user = User::factory()->create([
-            'email' => 'admin_root@cargotrace.test',
-            'password' => bcrypt('password123'),
-            'role' => 'admin',
-        ]);
-
-        $response = $this->post('/', [
-            'email' => 'admin_root@cargotrace.test',
-            'password' => 'password123',
-        ]);
-
-        $response->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($user);
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('Track Vehicles');
+        $response->assertSee('CargoTrace');
     }
 
     public function test_invalid_login_is_rejected(): void
@@ -91,27 +82,27 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(401);
     }
 
-    public function test_root_url_displays_login_page_for_guests(): void
+    public function test_login_url_displays_login_page_for_guests(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSee('Sign in to');
         $response->assertSee('CargoTrace');
         $response->assertSee('Sign In to Account');
     }
 
-    public function test_authenticated_user_visiting_root_is_redirected_to_dashboard(): void
+    public function test_authenticated_user_visiting_login_is_redirected_to_dashboard(): void
     {
         $user = User::factory()->create(['role' => 'operator']);
 
-        $response = $this->actingAs($user)->get('/');
+        $response = $this->actingAs($user)->get('/login');
         $response->assertRedirect('/dashboard');
     }
 
     public function test_unauthenticated_user_accessing_dashboard_is_redirected_to_login(): void
     {
         $response = $this->get('/dashboard');
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
     }
 
     public function test_admin_login_redirects_to_dashboard_with_role_access(): void
@@ -161,7 +152,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->post('/logout');
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
         $this->assertGuest();
     }
 

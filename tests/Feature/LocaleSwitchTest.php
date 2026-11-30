@@ -16,29 +16,29 @@ class LocaleSwitchTest extends TestCase
 
     public function test_user_can_switch_locale_to_indonesian_and_back_to_english(): void
     {
-        $response = $this->from('/')->post(route('locale.switch'), [
+        $response = $this->from('/login')->post(route('locale.switch'), [
             'locale' => 'id',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
         $response->assertSessionHas('locale', 'id');
         $response->assertCookie(SetLocale::COOKIE_NAME, 'id');
 
-        $loginPageId = $this->withSession(['locale' => 'id'])->get('/');
+        $loginPageId = $this->withSession(['locale' => 'id'])->get('/login');
         $loginPageId->assertStatus(200);
         $loginPageId->assertSee('Login ke');
         $loginPageId->assertSee('Masuk ke Akun');
         $loginPageId->assertSee(route('locale.switch'));
 
-        $switchBack = $this->from('/')->post(route('locale.switch'), [
+        $switchBack = $this->from('/login')->post(route('locale.switch'), [
             'locale' => 'en',
         ]);
 
-        $switchBack->assertRedirect('/');
+        $switchBack->assertRedirect('/login');
         $switchBack->assertSessionHas('locale', 'en');
         $switchBack->assertCookie(SetLocale::COOKIE_NAME, 'en');
 
-        $loginPageEn = $this->withSession(['locale' => 'en'])->get('/');
+        $loginPageEn = $this->withSession(['locale' => 'en'])->get('/login');
         $loginPageEn->assertStatus(200);
         $loginPageEn->assertSee('Sign in to');
         $loginPageEn->assertSee('Sign In to Account');

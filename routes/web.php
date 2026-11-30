@@ -25,13 +25,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
 
-Route::get('/', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/', [AuthController::class, 'login'])->name('login.post');
-Route::get('/login', [AuthController::class, 'showLogin']);
-Route::post('/login', [AuthController::class, 'login']);
-
+Route::get('/', [PublicTrackingController::class, 'index'])->name('home');
 Route::get('/tracking', [PublicTrackingController::class, 'index'])->name('tracking.public');
-Route::get('/public-tracking', [PublicTrackingController::class, 'index'])->name('home');
+Route::get('/public-tracking', [PublicTrackingController::class, 'index']);
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
