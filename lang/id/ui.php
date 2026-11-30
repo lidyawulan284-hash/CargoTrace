@@ -138,6 +138,10 @@ return [
         'view_feed' => 'Feed Aktivitas',
         'activity_details' => 'Detail Aktivitas',
         'overdue_shipments' => 'Kendala / Terlambat',
+        'active_exceptions_heading' => 'Daftar Kendala Pengiriman Aktif',
+        'active_exceptions_subheading' => 'Klik pengiriman di bawah untuk melihat kronologi, detail kendala, atau menindaklanjuti penyelesaian.',
+        'view_exception_detail' => 'Lihat Kendala',
+        'open_exception_badge' => ':count Kendala Aktif',
     ],
 
     'common' => [

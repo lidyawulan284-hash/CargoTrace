@@ -34,44 +34,68 @@
         </div>
     </div>
 
-    <!-- 4 KPI Cards -->
+    <!-- 4 KPI Cards (Clickable Quick Filters) -->
+    @php
+        $isAllLocations = ! request()->filled('active') && ! request()->filled('type') && ! request()->filled('type_group') && ! request()->filled('country') && ! request()->filled('search');
+        $isActiveLocations = request('active') === '1';
+        $isHubLocations = request('type_group') === 'hubs';
+    @endphp
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
-                <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
+        <a href="{{ route('locations.index') }}#locationsTableView"
+           class="group bg-white rounded-[16px] border {{ $isAllLocations ? 'border-[#A58B72] ring-2 ring-[#A58B72]/20' : 'border-[#E5E1D6] hover:border-[#A58B72]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.total_ports') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $locations->total() }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.total_ports') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $locations->total() }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#A58B72] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('locations.index', ['active' => '1']) }}#locationsTableView"
+           class="group bg-white rounded-[16px] border {{ $isActiveLocations ? 'border-[#789477] ring-2 ring-[#789477]/20' : 'border-[#E5E1D6] hover:border-[#789477]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
+                    <i data-lucide="activity" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.active_ports') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['active'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
-                <i data-lucide="activity" class="w-4.5 h-4.5"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#789477] shrink-0 transition"></i>
+        </a>
+
+        <a href="#hubsNetworkMap"
+           class="group bg-white rounded-[16px] border border-[#E5E1D6] hover:border-[#6F91A7] shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#6F91A7]/15 text-[#4E7187] flex items-center justify-center shrink-0">
+                    <i data-lucide="globe" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.countries_covered') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['countries'] ?? 0 }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.active_ports') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['active'] ?? 0 }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#4E7187] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('locations.index', ['type_group' => 'hubs']) }}#locationsTableView"
+           class="group bg-white rounded-[16px] border {{ $isHubLocations ? 'border-[#344B3A] ring-2 ring-[#344B3A]/20' : 'border-[#E5E1D6] hover:border-[#344B3A]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
+                    <i data-lucide="building-2" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.total_hubs') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['hubs'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#6F91A7]/15 text-[#4E7187] flex items-center justify-center shrink-0">
-                <i data-lucide="globe" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.countries_covered') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['countries'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
-                <i data-lucide="building-2" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.total_hubs') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['hubs'] ?? 0 }}</div>
-            </div>
-        </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#344B3A] shrink-0 transition"></i>
+        </a>
     </div>
 
     <!-- Interactive Leaflet Network Map -->
@@ -122,7 +146,7 @@
     </div>
 
     <!-- Table View -->
-    <div id="locationsTableView" class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
+    <div id="locationsTableView" class="scroll-mt-24 bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-[#F7F5EF] text-[#858477] uppercase text-[10px] font-semibold tracking-wider border-b border-[#E5E1D6]">

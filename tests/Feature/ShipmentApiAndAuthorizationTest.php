@@ -497,4 +497,92 @@ class ShipmentApiAndAuthorizationTest extends TestCase
         $export->assertStatus(200);
         $this->assertStringContainsString('text/csv', (string) $export->headers->get('content-type'));
     }
+
+    public function test_kpi_card_quick_filters_navigate_to_matching_records(): void
+    {
+        ShipmentException::create([
+            'shipment_id' => $this->shipment1->id,
+            'exception_type' => ShipmentException::TYPE_CUSTOMS_HOLD,
+            'severity' => ShipmentException::SEVERITY_HIGH,
+            'status' => ShipmentException::STATUS_OPEN,
+            'description' => 'EU homologation inspection hold.',
+            'delay_impact_hours' => 18,
+            'detected_at' => now(),
+        ]);
+
+        Carrier::create(['code' => 'CV', 'name' => 'Cargolux Charter', 'service_type' => 'AIR_FREIGHT', 'is_active' => true]);
+        Carrier::create(['code' => 'NYK', 'name' => 'NYK Ro-Ro Vessel', 'service_type' => 'SEA_FREIGHT', 'is_active' => true]);
+        Location::create([
+            'code' => 'JPNRT',
+            'name' => 'Tokyo / Narita Air Cargo Hub',
+            'type' => 'AIRPORT',
+            'city' => 'Tokyo',
+            'country' => 'Japan',
+            'latitude' => 35.7720,
+            'longitude' => 140.3929,
+        ]);
+
+        // Shipments: active exceptions filter shows only shipments with OPEN/INVESTIGATING exceptions
+        $this->actingAs($this->admin)
+            ->get(route('shipments.index', ['has_exception' => '1']))
+            ->assertStatus(200)
+            ->assertSee('CT-CUST1-001')
+            ->assertSee('CUSTOMS_HOLD')
+            ->assertDontSee('CT-CUST2-002');
+
+        // Shipments: status_group=booked shows CREATED/BOOKED only
+        $this->actingAs($this->admin)
+            ->get(route('shipments.index', ['status_group' => 'booked']))
+            ->assertStatus(200)
+            ->assertSee('CT-CUST2-002')
+            ->assertDontSee('CT-CUST1-001');
+
+        // Shipments: status_group=in_transit shows PICKED_UP/IN_TRANSIT only
+        $this->actingAs($this->admin)
+            ->get(route('shipments.index', ['status_group' => 'in_transit']))
+            ->assertStatus(200)
+            ->assertSee('CT-CUST1-001')
+            ->assertDontSee('CT-CUST2-002');
+
+        // Customer tenant isolation still enforced when filtering exceptions
+        $this->actingAs($this->customer2)
+            ->get(route('shipments.index', ['has_exception' => '1']))
+            ->assertStatus(200)
+            ->assertDontSee('CT-CUST1-001');
+
+        // Carriers: SEA_GROUP shows Ro-Ro & maritime carriers only
+        $this->actingAs($this->admin)
+            ->get(route('carriers.index', ['service_type' => 'SEA_GROUP']))
+            ->assertStatus(200)
+            ->assertSee('NYK Ro-Ro Vessel')
+            ->assertDontSee('Cargolux Charter');
+
+        // Carriers: AIR_FREIGHT shows air carriers only
+        $this->actingAs($this->admin)
+            ->get(route('carriers.index', ['service_type' => 'AIR_FREIGHT']))
+            ->assertStatus(200)
+            ->assertSee('Cargolux Charter')
+            ->assertDontSee('NYK Ro-Ro Vessel');
+
+        // Locations, Users, and Audit Logs KPI quick filters
+        $this->actingAs($this->admin)
+            ->get(route('locations.index', ['type_group' => 'hubs']))
+            ->assertStatus(200)
+            ->assertSee('JPNRT');
+
+        $this->actingAs($this->admin)
+            ->get(route('locations.index', ['active' => '1']))
+            ->assertStatus(200)
+            ->assertSee('IDTPP');
+
+        $this->actingAs($this->admin)
+            ->get(route('users.index', ['role' => 'others']))
+            ->assertStatus(200)
+            ->assertSee($this->operator->email)
+            ->assertViewHas('users', fn ($users) => $users->every(fn ($u) => $u->role !== 'admin'));
+
+        $this->actingAs($this->admin)
+            ->get(route('audit_logs.index', ['category' => 'changes']))
+            ->assertStatus(200);
+    }
 }

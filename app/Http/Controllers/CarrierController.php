@@ -31,7 +31,12 @@ class CarrierController extends Controller
         }
 
         if ($request->filled('service_type')) {
-            $query->where('service_type', (string) $request->input('service_type'));
+            $serviceType = (string) $request->input('service_type');
+            if ($serviceType === 'SEA_GROUP') {
+                $query->whereIn('service_type', ['RORO_SEA', 'SEA_FREIGHT']);
+            } else {
+                $query->where('service_type', $serviceType);
+            }
         }
 
         if ($request->filled('status') && in_array($request->input('status'), ['1', '0'], true)) {

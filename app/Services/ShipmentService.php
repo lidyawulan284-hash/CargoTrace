@@ -196,7 +196,7 @@ class ShipmentService
     public function searchShipments(array $filters, ?User $forUser = null, int $perPage = 10): LengthAwarePaginator
     {
         $query = Shipment::query()
-            ->with(['customer', 'carrier', 'origin', 'destination', 'latestTrackingEvent', 'items']);
+            ->with(['customer', 'carrier', 'origin', 'destination', 'latestTrackingEvent', 'items', 'exceptions']);
 
         if ($forUser && ! $forUser->canManageShipments()) {
             $query->where('customer_id', $forUser->id);
@@ -221,6 +221,21 @@ class ShipmentService
 
         if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
+        } elseif (! empty($filters['status_group'])) {
+            if ($filters['status_group'] === 'booked') {
+                $query->whereIn('status', [Shipment::STATUS_CREATED, Shipment::STATUS_BOOKED]);
+            } elseif ($filters['status_group'] === 'in_transit') {
+                $query->whereIn('status', [Shipment::STATUS_PICKED_UP, Shipment::STATUS_IN_TRANSIT]);
+            }
+        }
+
+        if (isset($filters['has_exception']) && (string) $filters['has_exception'] === '1') {
+            $query->whereHas('exceptions', function (Builder $eq) {
+                $eq->whereIn('status', [
+                    ShipmentException::STATUS_OPEN,
+                    ShipmentException::STATUS_INVESTIGATING,
+                ]);
+            });
         }
 
         if (! empty($filters['carrier_id'])) {

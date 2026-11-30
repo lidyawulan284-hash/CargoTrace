@@ -276,7 +276,7 @@
         <div class="space-y-5">
 
             <!-- Exceptions & Incidents Card -->
-            <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-5">
+            <div id="exceptions-section" class="scroll-mt-24 bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-5">
                 <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-[#E5E1D6]">
                     <h3 class="text-sm font-bold text-[#283B2D]">{{ __('ui.shipments.incidents_title') }}</h3>
                     <span class="text-xs font-semibold text-[#A45549] bg-[#F6E6E3] px-2.5 py-0.5 rounded-full">

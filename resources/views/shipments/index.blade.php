@@ -25,53 +25,84 @@
         @endif
     </div>
 
-    <!-- 5 KPI Stat Cards -->
+    <!-- 5 KPI Stat Cards (Clickable Quick Filters) -->
+    @php
+        $isAllShipments = ! request()->filled('status') && ! request()->filled('status_group') && ! request()->filled('has_exception') && ! request()->filled('is_delayed') && ! request()->filled('search') && ! request()->filled('carrier_id') && ! request()->filled('origin_id') && ! request()->filled('destination_id');
+        $isBookedGroup = request('status_group') === 'booked';
+        $isInTransitGroup = request('status_group') === 'in_transit' || request('status') === 'IN_TRANSIT';
+        $isDeliveredFilter = request('status') === 'DELIVERED';
+        $isExceptionFilter = request('has_exception') === '1';
+    @endphp
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
-                <i data-lucide="package" class="w-4.5 h-4.5"></i>
+        <a href="{{ route('shipments.index') }}#shipments-list"
+           class="group bg-white rounded-[16px] border {{ $isAllShipments ? 'border-[#344B3A] ring-2 ring-[#344B3A]/20' : 'border-[#E5E1D6] hover:border-[#344B3A]' }} shadow-saas p-4 flex items-center justify-between gap-2.5 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
+                    <i data-lucide="package" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.dashboard.total_shipments') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $shipments->total() }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.dashboard.total_shipments') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $shipments->total() }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#344B3A] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('shipments.index', ['status_group' => 'booked']) }}#shipments-list"
+           class="group bg-white rounded-[16px] border {{ $isBookedGroup ? 'border-[#789477] ring-2 ring-[#789477]/20' : 'border-[#E5E1D6] hover:border-[#789477]' }} shadow-saas p-4 flex items-center justify-between gap-2.5 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar-check" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.booked_shipments') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['booked'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-check" class="w-4.5 h-4.5"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#789477] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('shipments.index', ['status_group' => 'in_transit']) }}#shipments-list"
+           class="group bg-white rounded-[16px] border {{ $isInTransitGroup ? 'border-[#A58B72] ring-2 ring-[#A58B72]/20' : 'border-[#E5E1D6] hover:border-[#A58B72]' }} shadow-saas p-4 flex items-center justify-between gap-2.5 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
+                    <i data-lucide="truck" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.dashboard.in_transit') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['in_transit'] ?? 0 }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.booked_shipments') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['booked'] ?? 0 }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#A58B72] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('shipments.index', ['status' => 'DELIVERED']) }}#shipments-list"
+           class="group bg-white rounded-[16px] border {{ $isDeliveredFilter ? 'border-[#405747] ring-2 ring-[#405747]/20' : 'border-[#E5E1D6] hover:border-[#405747]' }} shadow-saas p-4 flex items-center justify-between gap-2.5 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#405747] flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle-2" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.dashboard.delivered') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['delivered'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
-                <i data-lucide="truck" class="w-4.5 h-4.5"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#405747] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('shipments.index', ['has_exception' => '1']) }}#shipments-list"
+           class="group bg-white rounded-[16px] border {{ $isExceptionFilter ? 'border-[#C77C70] ring-2 ring-[#C77C70]/25' : 'border-[#E5E1D6] hover:border-[#C77C70]' }} shadow-saas p-4 flex items-center justify-between gap-2.5 col-span-2 sm:col-span-1 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#F6E6E3] text-[#C77C70] flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.exception_shipments') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['exceptions'] ?? 0 }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.dashboard.in_transit') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['in_transit'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#405747] flex items-center justify-center shrink-0">
-                <i data-lucide="check-circle-2" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.dashboard.delivered') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['delivered'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5 col-span-2 sm:col-span-1">
-            <div class="w-10 h-10 rounded-full bg-[#F6E6E3] text-[#C77C70] flex items-center justify-center shrink-0">
-                <i data-lucide="alert-triangle" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.exception_shipments') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['exceptions'] ?? 0 }}</div>
-            </div>
-        </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#C77C70] shrink-0 transition"></i>
+        </a>
     </div>
 
     <!-- Server-Side Filter, Search & Sorting Bar -->
@@ -171,8 +202,69 @@
         </form>
     </div>
 
-    <!-- Shipments Data Table -->
-    <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
+    <!-- Active Exceptions Panel (shown directly when clicking the Kendala KPI card) -->
+    <div id="shipments-list" class="scroll-mt-24 space-y-5">
+        @if($isExceptionFilter)
+            @php
+                $filteredActiveExceptions = $shipments->flatMap(function ($shipmentItem) {
+                    return $shipmentItem->exceptions
+                        ->whereIn('status', [\App\Models\ShipmentException::STATUS_OPEN, \App\Models\ShipmentException::STATUS_INVESTIGATING])
+                        ->map(fn ($exc) => ['shipment' => $shipmentItem, 'exception' => $exc]);
+                });
+            @endphp
+            <div class="bg-[#F6E6E3]/55 rounded-[16px] border border-[#C77C70]/45 shadow-saas p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-[#C77C70] text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="alert-triangle" class="w-4.5 h-4.5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-[#283B2D]">{{ __('ui.redesign.active_exceptions_heading') }} ({{ $filteredActiveExceptions->count() }})</h2>
+                            <p class="text-[11px] text-[#586A5C]">{{ __('ui.redesign.active_exceptions_subheading') }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('shipments.index') }}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F7F5EF] border border-[#E5E1D6] text-xs font-semibold text-[#283B2D] transition">
+                        {{ __('ui.common.view_all') }}
+                    </a>
+                </div>
+
+                @if($filteredActiveExceptions->isNotEmpty())
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        @foreach($filteredActiveExceptions as $entry)
+                            @php
+                                $excShip = $entry['shipment'];
+                                $exc = $entry['exception'];
+                            @endphp
+                            <a href="{{ route('shipments.show', $excShip->id) }}#exceptions-section"
+                               class="group bg-white rounded-xl border border-[#E5E1D6] hover:border-[#C77C70] p-3.5 flex flex-col justify-between gap-2.5 transition duration-200 hover:-translate-y-0.5">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-mono font-bold text-xs text-[#283B2D] group-hover:text-[#A45549] transition">{{ $excShip->shipment_number }}</span>
+                                        <span class="text-[9.5px] uppercase font-semibold px-2 py-0.5 rounded-full {{ $exc->status === 'OPEN' ? 'bg-[#C77C70] text-white' : 'bg-[#C6A36E] text-white' }}">
+                                            {{ __('ui.status.' . $exc->status) }}
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] font-bold text-[#A45549]">
+                                        {{ $exc->exception_type }} &bull; {{ __('ui.severity.' . $exc->severity) }}
+                                    </div>
+                                    <p class="text-[11px] text-[#586A5C] line-clamp-2">{{ $exc->description }}</p>
+                                </div>
+                                <div class="pt-2 border-t border-[#E5E1D6]/80 flex items-center justify-between text-[10.5px]">
+                                    <span class="font-semibold text-[#8A6936]">+{{ $exc->delay_impact_hours }}h</span>
+                                    <span class="inline-flex items-center gap-1 font-semibold text-[#344B3A] group-hover:text-[#A45549]">
+                                        <span>{{ __('ui.redesign.view_exception_detail') }}</span>
+                                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        <!-- Shipments Data Table -->
+        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-[#F7F5EF] text-[#858477] uppercase text-[10px] font-semibold tracking-wider border-b border-[#E5E1D6]">
@@ -241,10 +333,22 @@
                                         'DELIVERED' => 'bg-[#344B3A] text-white border-[#344B3A]',
                                         default => 'bg-[#F6E6E3] text-[#A45549] border-[#C77C70]/50',
                                     };
+                                    $activeExcCount = $s->exceptions
+                                        ->whereIn('status', [\App\Models\ShipmentException::STATUS_OPEN, \App\Models\ShipmentException::STATUS_INVESTIGATING])
+                                        ->count();
                                 @endphp
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase border whitespace-nowrap {{ $badge }}">
-                                    {{ __('ui.status.' . $s->status) }}
-                                </span>
+                                <div class="flex flex-col items-start gap-1">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase border whitespace-nowrap {{ $badge }}">
+                                        {{ __('ui.status.' . $s->status) }}
+                                    </span>
+                                    @if($activeExcCount > 0)
+                                        <a href="{{ route('shipments.show', $s->id) }}#exceptions-section"
+                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-[#F6E6E3] text-[#A45549] border border-[#C77C70]/50 hover:bg-[#C77C70] hover:text-white transition whitespace-nowrap">
+                                            <i data-lucide="alert-triangle" class="w-2.5 h-2.5"></i>
+                                            <span>{{ __('ui.redesign.open_exception_badge', ['count' => $activeExcCount]) }}</span>
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
 
                             <td class="px-2.5 py-3.5 text-right whitespace-nowrap">
@@ -288,6 +392,7 @@
                 {{ $shipments->links() }}
             </div>
         @endif
+        </div>
     </div>
 
 </div>

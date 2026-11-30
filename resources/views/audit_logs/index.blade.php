@@ -29,44 +29,69 @@
         </div>
     </div>
 
-    <!-- 4 KPI Cards -->
+    <!-- 4 KPI Cards (Clickable Quick Filters) -->
+    @php
+        $isAllAudit = ! request()->filled('category') && ! request()->filled('action') && ! request()->filled('entity_type') && ! request()->filled('user_id') && ! request()->filled('search') && ! request()->filled('date_from');
+        $isLoginAudit = request('category') === 'logins';
+        $isChangesAudit = request('category') === 'changes';
+        $isSecurityAudit = request('category') === 'security';
+    @endphp
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
-                <i data-lucide="activity" class="w-4.5 h-4.5"></i>
+        <a href="{{ route('audit_logs.index') }}#auditTableView"
+           class="group bg-white rounded-[16px] border {{ $isAllAudit ? 'border-[#A58B72] ring-2 ring-[#A58B72]/20' : 'border-[#E5E1D6] hover:border-[#A58B72]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
+                    <i data-lucide="activity" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.total_activities') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $logs->total() }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.total_activities') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['total'] ?? $logs->total() }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#A58B72] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('audit_logs.index', ['category' => 'logins']) }}#auditTableView"
+           class="group bg-white rounded-[16px] border {{ $isLoginAudit ? 'border-[#4E7187] ring-2 ring-[#6F91A7]/25' : 'border-[#E5E1D6] hover:border-[#6F91A7]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#6F91A7]/15 text-[#4E7187] flex items-center justify-center shrink-0">
+                    <i data-lucide="log-in" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.login_activities') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['logins'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#6F91A7]/15 text-[#4E7187] flex items-center justify-center shrink-0">
-                <i data-lucide="log-in" class="w-4.5 h-4.5"></i>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#4E7187] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('audit_logs.index', ['category' => 'changes']) }}#auditTableView"
+           class="group bg-white rounded-[16px] border {{ $isChangesAudit ? 'border-[#789477] ring-2 ring-[#789477]/20' : 'border-[#E5E1D6] hover:border-[#789477]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
+                    <i data-lucide="database" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.data_changes') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['changes'] ?? 0 }}</div>
+                </div>
             </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.login_activities') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['logins'] ?? 0 }}</div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#789477] shrink-0 transition"></i>
+        </a>
+
+        <a href="{{ route('audit_logs.index', ['category' => 'security']) }}#auditTableView"
+           class="group bg-white rounded-[16px] border {{ $isSecurityAudit ? 'border-[#C77C70] ring-2 ring-[#C77C70]/25' : 'border-[#E5E1D6] hover:border-[#C77C70]' }} shadow-saas p-4 flex items-center justify-between gap-3 transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#F6E6E3] text-[#C77C70] flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-alert" class="w-4.5 h-4.5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-medium text-[#858477] truncate">{{ __('ui.redesign.security_events') }}</div>
+                    <div class="text-xl font-bold text-[#283B2D]">{{ $stats['security'] ?? 0 }}</div>
+                </div>
             </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
-                <i data-lucide="database" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.data_changes') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['changes'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#F6E6E3] text-[#C77C70] flex items-center justify-center shrink-0">
-                <i data-lucide="shield-alert" class="w-4.5 h-4.5"></i>
-            </div>
-            <div>
-                <div class="text-[11px] font-medium text-[#858477]">{{ __('ui.redesign.security_events') }}</div>
-                <div class="text-xl font-bold text-[#283B2D]">{{ $stats['security'] ?? 0 }}</div>
-            </div>
-        </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#A5A497] group-hover:text-[#C77C70] shrink-0 transition"></i>
+        </a>
     </div>
 
     <!-- Filter & View Switcher Toolbar -->
@@ -111,7 +136,7 @@
     </div>
 
     <!-- Table View -->
-    <div id="auditTableView" class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
+    <div id="auditTableView" class="scroll-mt-24 bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-[#F7F5EF] text-[#858477] uppercase text-[10px] font-semibold tracking-wider border-b border-[#E5E1D6]">
