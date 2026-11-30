@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ShipmentResource;
 use App\Models\Shipment;
 use App\Services\EtaService;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +36,7 @@ class PublicTrackingApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $shipment,
+            'data' => new ShipmentResource($shipment),
             'current_location' => $shipment->getCurrentCoordinates(),
             'delay_evaluation' => $this->etaService->explainDelay($shipment),
         ]);

@@ -75,21 +75,32 @@
                     </a>
                 </div>
 
-                <div class="px-2 py-1.5 border-b border-[#E5E1D6]">
-                    <div class="px-3 py-1 text-[10px] font-semibold text-[#A5A497] uppercase tracking-wider">{{ __('ui.header.quick_role_switch') }}</div>
-                    <a href="{{ route('demo.login', 'admin') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition">
-                        <span class="w-2 h-2 rounded-full bg-[#344B3A]"></span>
-                        <span>{{ __('ui.header.role_admin') }}</span>
-                    </a>
-                    <a href="{{ route('demo.login', 'operator') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition">
-                        <span class="w-2 h-2 rounded-full bg-[#789477]"></span>
-                        <span>{{ __('ui.header.role_operator') }}</span>
-                    </a>
-                    <a href="{{ route('demo.login', 'customer') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition">
-                        <span class="w-2 h-2 rounded-full bg-[#A58B72]"></span>
-                        <span>{{ __('ui.header.role_customer') }}</span>
-                    </a>
-                </div>
+                @if(config('cargotrace.demo_login_enabled', true))
+                    <div class="px-2 py-1.5 border-b border-[#E5E1D6]">
+                        <div class="px-3 py-1 text-[10px] font-semibold text-[#A5A497] uppercase tracking-wider">{{ __('ui.header.quick_role_switch') }}</div>
+                        <form method="POST" action="{{ route('demo.login', 'admin') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                <span class="w-2 h-2 rounded-full bg-[#344B3A]"></span>
+                                <span>{{ __('ui.header.role_admin') }}</span>
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.login', 'operator') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                <span class="w-2 h-2 rounded-full bg-[#789477]"></span>
+                                <span>{{ __('ui.header.role_operator') }}</span>
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.login', 'customer') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#E8EFE5]/70 font-medium text-[#283B2D] hover:text-[#344B3A] transition cursor-pointer">
+                                <span class="w-2 h-2 rounded-full bg-[#A58B72]"></span>
+                                <span>{{ __('ui.header.role_customer') }}</span>
+                            </button>
+                        </form>
+                    </div>
+                @endif
 
                 <div class="px-2 pt-1.5">
                     <form method="POST" action="{{ route('logout') }}">

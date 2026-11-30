@@ -12,6 +12,7 @@
 
 > **Live Deployed Application**: [https://cargo-trace-beige.vercel.app/](https://cargo-trace-beige.vercel.app/)
 > **Public Tracking Portal**: [https://cargo-trace-beige.vercel.app/tracking](https://cargo-trace-beige.vercel.app/tracking)
+> **Interactive REST API Docs & Tester** *(authenticated)*: `/api-docs`
 > **Health Check Endpoint**: [https://cargo-trace-beige.vercel.app/up](https://cargo-trace-beige.vercel.app/up)
 > **REST API Base URL**: `https://cargo-trace-beige.vercel.app/api`
 
@@ -60,7 +61,7 @@ Authorization is enforced strictly on the server via `EnsureUserRole` middleware
 
 - **Finite State Machine Shipment Lifecycle**: Enforces forward transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`, plus `CANCELLED` from `CREATED`/`BOOKED`) and blocks reverting terminal states (`DELIVERED`, `CANCELLED`) with HTTP `422`.
 - **Append-Only Chronological Tracking & Timeline**: Every checkpoint is preserved historically, validates chronological ordering against the latest event timestamp, distinguishes normal vs. exception events, and derives the shipment's **current location** from the latest valid checkpoint.
-- **Deterministic ETA & Delay Severity Engine (`EtaService`)**: Compares `estimated_arrival` against `expected_arrival`, computes `delay_hours`, assigns severity tiers (`0h = NONE`, `0–6h = LOW`, `>6–24h = MEDIUM`, `>24h = HIGH`), checks against the configurable group SLA threshold (`12h`), and surfaces the exact evaluation reason and timestamps in both Web UI and API responses.
+- **Deterministic ETA & Delay Severity Engine (`EtaService`)**: Compares `estimated_arrival` (and `actual_arrival` for `DELIVERED` consignments) against `expected_arrival`, computes `delay_hours`, assigns severity tiers (`0h = NONE`, `0–6h = LOW`, `>6–24h = MEDIUM`, `>24h = HIGH`), checks against the configurable group SLA threshold (`12h`), and surfaces the exact evaluation reason and timestamps in both Web UI and API responses.
 - **Exception Management Lifecycle (`ExceptionService`)**: Tracks all 6 exception types through `OPEN` &rarr; `INVESTIGATING` &rarr; `RESOLVED` with `detected_at`, `resolved_at`, `resolved_by`, `delay_impact_hours`, automatic ETA recalculation, customer in-app notifications, and audit logging.
 - **Interactive Maps & Dual External APIs**:
   - **Leaflet.js + OpenStreetMap** (default compliant tiles with full attribution, plus Esri World Imagery / World Topo layers, XSS-safe popups, and `tileerror` fallback notices).
@@ -79,8 +80,8 @@ Business logic is isolated from HTTP controllers inside dedicated services under
 flowchart TD
     Client["Web Browser (Blade + Tailwind + Leaflet + Chart.js) & REST API Clients"]
     Routes["Routes & Middleware (web, auth:sanctum, role:admin/operator, SetLocale)"]
-    Controllers["Thin Web & API Controllers (Validation + Policy Authorization)"]
-    Services["Service Layer\nShipmentService | TrackingService | EtaService\nExceptionService | AuditLogService\nExternalWeatherService | ExternalGeocodingService"]
+    Controllers["Thin Web & API Controllers (FormRequests + Policy Authorization + API Resources)"]
+    Services["Service Layer\nAuthService | ShipmentService | TrackingService | EtaService\nExceptionService | AuditLogService\nExternalWeatherService | ExternalGeocodingService"]
     Models["Eloquent ORM Models (9 Tables in MySQL)"]
     ExtAPIs["External HTTP APIs (Laravel HTTP Client)\nOpen-Meteo Weather & OSM Nominatim Geocoding"]
 
@@ -234,7 +235,7 @@ All seeded accounts use the password **`password`**. Quick demo login buttons ar
 
 ## REST API & Postman Collection
 
-Import [`CargoTrace.postman_collection.json`](CargoTrace.postman_collection.json) into Postman. Executing `POST /api/login` automatically stores the Sanctum Bearer token in `{{token}}`. All API errors return consistent JSON (`401`, `403`, `404`, `422`, `500`) without exposing stack traces.
+Import [`CargoTrace.postman_collection.json`](CargoTrace.postman_collection.json) into Postman (or download it directly from the in-app **Interactive REST API Docs & Tester** at `/api-docs` via `/api-docs/postman`). Executing `POST /api/login` or `POST /api/register` automatically stores the Sanctum Bearer token in `{{token}}`. All API errors return consistent JSON (`401`, `403`, `404`, `422`, `500`) without exposing stack traces.
 
 | Method | Endpoint | Description | Authorization |
 | :--- | :--- | :--- | :--- |
@@ -272,16 +273,19 @@ php artisan test
 ### Verified Test Evidence (`PHPUnit 12.5` on `PHP 8.3`)
 
 ```text
-Tests:    49 passed (407 assertions)
-Duration: ~4.9s
+Tests:    67 passed (614 assertions)
 ```
 
 | Test Suite | Tests | Key Verified Scenarios |
 | :--- | :---: | :--- |
-| **`Tests\Feature\AuthenticationTest`** | 16 | Web & API login (valid/invalid), registration, `/api/user`, logout & session invalidation, unauthenticated `401` handling, demo account login, and demo login toggle. |
-| **`Tests\Feature\ShipmentApiAndAuthorizationTest`** | 16 | Customer tenant isolation (`403` across Web, API, and telematics endpoints), RBAC enforcement for operators/customers on admin-only resources (`DELETE /api/shipments/{id}`, `POST /api/carriers`, `POST /api/locations`, `/users`, `/audit-logs`), full shipment CRUD (`POST`, `PATCH`, `DELETE`, invalid arrival date `422`), exception API lifecycle (`GET`, `POST`, `PATCH` to `INVESTIGATING`/`RESOLVED`), unique VIN validation, server-side search/filter/sorting/pagination, admin Carrier/Location CRUD with FK-in-use protection, role-protected `/api/geocode`, settings update, and audit log CSV export. |
+| **`Tests\Feature\AuthenticationTest`** | 16 | Web & API login (valid/invalid), registration, `/api/user`, logout & session invalidation, unauthenticated `401` handling, demo account login, POST+CSRF demo login enforcement (`GET` rejected with `405`), and demo login toggle. |
+| **`Tests\Feature\ShipmentApiAndAuthorizationTest`** | 17 | Customer tenant isolation (`403` across Web, API, and telematics endpoints), RBAC enforcement for operators/customers on admin-only resources (`DELETE /api/shipments/{id}`, `POST /api/carriers`, `POST /api/locations`, `/users`, `/audit-logs`), full shipment CRUD (`POST`, `PATCH`, `DELETE`, invalid arrival date `422`), exception API lifecycle (`GET`, `POST`, `PATCH` to `INVESTIGATING`/`RESOLVED`), unique VIN validation, server-side search/filter/sorting/pagination, admin Carrier/Location CRUD with FK-in-use protection, role-protected `/api/geocode`, settings update, and audit log CSV export. |
+| **`Tests\Feature\EtaDelayEvaluationTest`** | 7 | Deterministic `NONE`/`LOW`/`MEDIUM`/`HIGH` severity tiers, configurable `12h` SLA threshold, `explainDelay()` reason payload, `DELIVERED` actual-arrival delay evaluation (late vs. on-time delivery), exception lifecycle timestamps & notifications, `ExternalWeatherService` resilience (HTTP 500, empty payload, valid response, timeout), and `ExternalGeocodingService` resilience (HTTP 503, empty payload, valid response, timeout). |
 | **`Tests\Feature\ShipmentLifecycleTest`** | 5 | Full FSM progression (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`), rejection of skipped transitions (`422`), terminal status immutability (`DELIVERED` &rarr; `IN_TRANSIT` rejected with `422`), append-only chronological timestamp enforcement, and audit log verification. |
-| **`Tests\Feature\EtaDelayEvaluationTest`** | 6 | Deterministic `NONE`/`LOW`/`MEDIUM`/`HIGH` severity tiers, configurable `12h` SLA threshold, `explainDelay()` reason payload, exception lifecycle timestamps & notifications, `ExternalWeatherService` resilience (HTTP 500, empty payload, valid response, timeout), and `ExternalGeocodingService` resilience (HTTP 500, empty payload, valid response, timeout). |
+| **`Tests\Feature\Api\AuthApiTest`** | 6 | Sanctum API registration, login, invalid credentials (`401`), authenticated `/api/user`, token revocation on `/api/logout`, and unauthenticated JSON error format. |
+| **`Tests\Feature\Api\RbacApiTest`** | 3 | Strict server-side RBAC boundaries across Admin, Operator, and Customer roles on API resources (`403` JSON contract). |
+| **`Tests\Feature\Api\ShipmentCrudApiTest`** | 3 | End-to-end API shipment creation, filtering/pagination/sorting, metadata updates, validation (`422`), and Admin-only soft deletion. |
+| **`Tests\Feature\Api\TrackingAndExceptionApiTest`** | 4 | API append-only tracking checkpoints, FSM transition enforcement, exception creation/investigation/resolution, and consistent JSON responses. |
 | **`Tests\Feature\LocaleSwitchTest`** | 4 | Session & cookie-persisted English (`en`) & Indonesian (`id`) locale switching, invalid locale rejection, and multi-view translation rendering. |
 | **`Tests\Feature\ExampleTest` & `Tests\Unit\ExampleTest`** | 2 | Application boot smoke test and unit test harness sanity check. |
 

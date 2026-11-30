@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\GeocodeApiController;
+use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarrierController;
@@ -37,7 +38,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-Route::get('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('demo.login');
+Route::post('/demo-login/{role}', [AuthController::class, 'demoLogin'])->name('demo.login');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -82,6 +83,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit_logs.index')->middleware('role:admin');
     Route::get('/audit-logs/export', [AuditLogController::class, 'export'])->name('audit_logs.export')->middleware('role:admin');
+
+    // REST API Documentation & Interactive Tester
+    Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('api_docs.index');
+    Route::get('/api-docs/postman', [ApiDocsController::class, 'downloadPostman'])->name('api_docs.postman');
 
     // System & Account Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');

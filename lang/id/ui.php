@@ -18,6 +18,7 @@ return [
         'users_roles' => 'Pengguna & Peran',
         'audit_logs' => 'Log Audit',
         'public_portal' => 'Portal Publik',
+        'api_docs' => 'REST API',
         'settings' => 'Pengaturan',
         'promo_title' => 'Armada Otomotif Global',
         'promo_subtitle' => 'Laut Ro-Ro • Carter Udara • Aman EV',

@@ -248,11 +248,13 @@ class AuthenticationTest extends TestCase
     {
         $this->seed();
 
+        $this->get('/demo-login/admin')->assertStatus(405);
+
         config(['cargotrace.demo_login_enabled' => false]);
-        $this->get('/demo-login/admin')->assertStatus(403);
+        $this->post('/demo-login/admin')->assertStatus(403);
 
         config(['cargotrace.demo_login_enabled' => true]);
-        $this->get('/demo-login/admin')->assertRedirect('/dashboard');
+        $this->post('/demo-login/admin')->assertRedirect('/dashboard');
         $this->assertAuthenticated();
     }
 }
