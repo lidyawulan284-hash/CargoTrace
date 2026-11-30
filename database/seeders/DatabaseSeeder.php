@@ -214,7 +214,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_CBU_EV,
             'quantity' => 12,
             'weight_kg' => 25200.00,
-            'declared_value' => 648000.00,
+            'declared_value' => 10368000000.00,
             'dimensions' => '463x189x160 cm / unit',
             'hs_code' => '8703.80.10',
         ]);
@@ -225,7 +225,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_CBU_EV,
             'quantity' => 8,
             'weight_kg' => 14400.00,
-            'declared_value' => 336000.00,
+            'declared_value' => 5376000000.00,
             'dimensions' => '435x182x157 cm / unit',
             'hs_code' => '8703.80.10',
         ]);
@@ -320,7 +320,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_MOTORSPORT_AIR,
             'quantity' => 2,
             'weight_kg' => 2450.00,
-            'declared_value' => 980000.00,
+            'declared_value' => 15680000000.00,
             'dimensions' => '485x200x115 cm / unit',
             'hs_code' => '8703.80.90',
         ]);
@@ -331,7 +331,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_MOTORSPORT_AIR,
             'quantity' => 4,
             'weight_kg' => 792.00,
-            'declared_value' => 148000.00,
+            'declared_value' => 2368000000.00,
             'dimensions' => '215x85x120 cm / crate',
             'hs_code' => '8711.50.00',
         ]);
@@ -403,7 +403,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_LUXURY_CAR,
             'quantity' => 4,
             'weight_kg' => 9200.00,
-            'declared_value' => 760000.00,
+            'declared_value' => 12160000000.00,
             'hs_code' => '8703.80.10',
         ]);
         ShipmentItem::updateOrCreate(['vin_number' => 'WBS43AZ060CM44122'], [
@@ -413,7 +413,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_LUXURY_CAR,
             'quantity' => 6,
             'weight_kg' => 10350.00,
-            'declared_value' => 540000.00,
+            'declared_value' => 8640000000.00,
             'hs_code' => '8703.23.90',
         ]);
 
@@ -481,7 +481,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_CKD_PARTS,
             'quantity' => 24,
             'weight_kg' => 6800.00,
-            'declared_value' => 215000.00,
+            'declared_value' => 3440000000.00,
             'hs_code' => '8507.60.00',
         ]);
 
@@ -540,7 +540,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_CBU_EV,
             'quantity' => 10,
             'weight_kg' => 21850.00,
-            'declared_value' => 490000.00,
+            'declared_value' => 7840000000.00,
             'hs_code' => '8703.80.10',
         ]);
 
@@ -611,7 +611,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_LUXURY_CAR,
             'quantity' => 2,
             'weight_kg' => 3940.00,
-            'declared_value' => 410000.00,
+            'declared_value' => 6560000000.00,
             'hs_code' => '8703.24.00',
         ]);
         ShipmentItem::updateOrCreate(['vin_number' => 'ZDMFA01BXPB553002'], [
@@ -621,7 +621,7 @@ class DatabaseSeeder extends Seeder
             'cargo_category' => ShipmentItem::CATEGORY_MOTORSPORT_AIR,
             'quantity' => 3,
             'weight_kg' => 588.00,
-            'declared_value' => 114000.00,
+            'declared_value' => 1824000000.00,
             'hs_code' => '8711.50.00',
         ]);
 

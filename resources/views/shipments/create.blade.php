@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', __('ui.shipments.create_title'))
 
@@ -183,7 +183,7 @@
                     </div>
                     <div class="col-span-4 sm:col-span-2">
                         <label class="block font-semibold text-[#858477] mb-1">{{ __('ui.shipments.declared_value') }}</label>
-                        <input type="number" step="0.01" name="items[0][declared_value]" value="54000" min="0"
+                        <input type="number" step="1000" name="items[0][declared_value]" value="850000000" min="0"
                                class="w-full px-2 py-1.5 rounded-lg border border-[#E5E1D6] bg-white text-[#283B2D]">
                     </div>
                 </div>
@@ -255,7 +255,7 @@ document.getElementById('addItemBtn').addEventListener('click', function() {
         </div>
         <div class="col-span-3 sm:col-span-1">
             <label class="block font-semibold text-[#858477] mb-1">${CREATE_I18N.valueShort}</label>
-            <input type="number" step="0.01" name="items[${itemIndex}][declared_value]" value="35000" min="0"
+            <input type="number" step="1000" name="items[${itemIndex}][declared_value]" value="550000000" min="0"
                    class="w-full px-2 py-1.5 rounded-lg border border-[#E5E1D6] bg-white text-[#283B2D]">
         </div>
         <div class="col-span-1 text-center pt-5">
