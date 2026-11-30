@@ -87,6 +87,18 @@ class AuditLogController extends Controller
         }
         if ($request->filled('action')) {
             $query->where('action', (string) $request->input('action'));
+        } elseif ($request->filled('category')) {
+            $category = (string) $request->input('category');
+            if ($category === 'logins') {
+                $query->whereIn('action', ['LOGIN', 'DEMO_LOGIN', 'REGISTER']);
+            } elseif ($category === 'changes') {
+                $query->whereIn('action', [
+                    'CREATE', 'UPDATE', 'DELETE', 'STATUS_TRANSITION',
+                    'CREATE_TRACKING_EVENT', 'CREATE_EXCEPTION', 'INVESTIGATE_EXCEPTION', 'RESOLVE_EXCEPTION',
+                ]);
+            } elseif ($category === 'security') {
+                $query->whereIn('action', ['DELETE', 'CHANGE_PASSWORD', 'DEMO_LOGIN', 'SYSTEM_INIT']);
+            }
         }
         if ($request->filled('entity_type')) {
             $query->where('entity_type', (string) $request->input('entity_type'));

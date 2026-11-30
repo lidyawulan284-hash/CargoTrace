@@ -20,7 +20,14 @@ class UserController extends Controller
 
         $users = User::query()
             ->withCount('shipments')
-            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->string('role')))
+            ->when($request->filled('role'), function ($q) use ($request) {
+                $role = (string) $request->input('role');
+                if ($role === 'others') {
+                    $q->where('role', '!=', 'admin');
+                } else {
+                    $q->where('role', $role);
+                }
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = trim((string) $request->input('search'));
                 $q->where(fn ($sub) => $sub->where('name', 'like', "%{$term}%")

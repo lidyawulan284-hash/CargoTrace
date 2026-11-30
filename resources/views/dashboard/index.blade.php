@@ -119,7 +119,7 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
 
         <!-- Card 1: Total Pengiriman -->
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#BAC8AF] transition duration-200">
+        <a href="{{ route('shipments.index') }}#shipments-list" class="group bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#789477] hover:-translate-y-0.5 transition duration-200 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-[#E8EFE5] text-[#344B3A] flex items-center justify-center shrink-0">
@@ -127,6 +127,7 @@
                     </div>
                     <span class="text-xs font-medium text-[#858477] truncate">{{ __('ui.dashboard.total_shipments') }}</span>
                 </div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A5A497] group-hover:text-[#344B3A] shrink-0 transition"></i>
             </div>
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
@@ -146,10 +147,10 @@
                     <path d="M2 28 C12 24, 18 26, 26 19 C34 12, 42 16, 50 10 C55 6, 59 8, 62 5" stroke="#789477" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
-        </div>
+        </a>
 
         <!-- Card 2: Dalam Perjalanan -->
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#D8C5AD] transition duration-200">
+        <a href="{{ route('shipments.index', ['status' => 'IN_TRANSIT']) }}#shipments-list" class="group bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#A58B72] hover:-translate-y-0.5 transition duration-200 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-[#EFE5D8] text-[#A58B72] flex items-center justify-center shrink-0">
@@ -157,6 +158,7 @@
                     </div>
                     <span class="text-xs font-medium text-[#858477] truncate">{{ __('ui.dashboard.in_transit') }}</span>
                 </div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A5A497] group-hover:text-[#A58B72] shrink-0 transition"></i>
             </div>
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
@@ -176,10 +178,10 @@
                     <path d="M2 24 C10 26, 18 18, 28 20 C38 22, 44 12, 54 14 C58 15, 60 11, 62 9" stroke="#A58B72" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
-        </div>
+        </a>
 
         <!-- Card 3: Terkirim -->
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#BAC8AF] transition duration-200">
+        <a href="{{ route('shipments.index', ['status' => 'DELIVERED']) }}#shipments-list" class="group bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#789477] hover:-translate-y-0.5 transition duration-200 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-[#E8EFE5] text-[#789477] flex items-center justify-center shrink-0">
@@ -187,6 +189,7 @@
                     </div>
                     <span class="text-xs font-medium text-[#858477] truncate">{{ __('ui.dashboard.delivered') }}</span>
                 </div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A5A497] group-hover:text-[#789477] shrink-0 transition"></i>
             </div>
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
@@ -206,10 +209,10 @@
                     <path d="M2 30 C14 27, 22 22, 32 18 C42 14, 50 11, 62 6" stroke="#405747" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
-        </div>
+        </a>
 
         <!-- Card 4: Kendala Terbuka -->
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#C77C70]/60 transition duration-200">
+        <a href="{{ route('shipments.index', ['has_exception' => '1']) }}#shipments-list" class="group bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#C77C70] hover:-translate-y-0.5 transition duration-200 cursor-pointer">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-[#F6E6E3] text-[#C77C70] flex items-center justify-center shrink-0">
@@ -217,6 +220,7 @@
                     </div>
                     <span class="text-xs font-medium text-[#858477] truncate">{{ __('ui.dashboard.open_exceptions') }}</span>
                 </div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A5A497] group-hover:text-[#C77C70] shrink-0 transition"></i>
             </div>
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
@@ -236,10 +240,10 @@
                     <path d="M2 16 C12 22, 20 12, 30 18 C40 24, 48 15, 62 21" stroke="#C77C70" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
-        </div>
+        </a>
 
         <!-- Card 5: Rasio Tepat Waktu -->
-        <div class="bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#BAC8AF] transition duration-200 sm:col-span-2 lg:col-span-1">
+        <a href="{{ route('shipments.index', ['is_delayed' => '0']) }}#shipments-list" class="group bg-white rounded-[16px] border border-[#E5E1D6] shadow-saas p-4 flex flex-col justify-between hover:border-[#789477] hover:-translate-y-0.5 transition duration-200 cursor-pointer sm:col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-[#E8EFE5] text-[#405747] flex items-center justify-center shrink-0">
@@ -247,6 +251,7 @@
                     </div>
                     <span class="text-xs font-medium text-[#858477] truncate">{{ __('ui.dashboard.on_time_kpi') }}</span>
                 </div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#A5A497] group-hover:text-[#405747] shrink-0 transition"></i>
             </div>
             <div class="mt-3.5 flex items-end justify-between gap-1.5">
                 <div class="min-w-0">
@@ -266,7 +271,7 @@
                     <path d="M2 22 C14 20, 24 14, 36 12 C48 10, 54 9, 62 8" stroke="#344B3A" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
-        </div>
+        </a>
 
     </section>
 

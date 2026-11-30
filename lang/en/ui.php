@@ -138,6 +138,10 @@ return [
         'view_feed' => 'Activity Feed',
         'activity_details' => 'Activity Details',
         'overdue_shipments' => 'Overdue / Exceptions',
+        'active_exceptions_heading' => 'Active Shipment Exceptions',
+        'active_exceptions_subheading' => 'Select any shipment below to inspect full exception details, timeline, or resolve the incident.',
+        'view_exception_detail' => 'View Exception',
+        'open_exception_badge' => ':count Active Exception(s)',
     ],
 
     'common' => [

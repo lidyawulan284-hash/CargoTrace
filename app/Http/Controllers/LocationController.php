@@ -35,6 +35,12 @@ class LocationController extends Controller
 
         if ($request->filled('type')) {
             $query->where('type', (string) $request->input('type'));
+        } elseif ($request->input('type_group') === 'hubs') {
+            $query->whereIn('type', ['HUB', 'AIRPORT', 'WAREHOUSE']);
+        }
+
+        if ($request->input('active') === '1') {
+            $query->where(fn ($q) => $q->has('outboundShipments')->orHas('inboundShipments'));
         }
 
         $locations = (clone $query)
