@@ -13,6 +13,7 @@ use App\Services\EtaService;
 use App\Services\ExceptionService;
 use App\Services\ExternalGeocodingService;
 use App\Services\ExternalWeatherService;
+use App\Services\TrackingService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -220,5 +221,40 @@ class EtaDelayEvaluationTest extends TestCase
         $timeout = $geocodingService->geocode('Frankfurt, Germany');
         $this->assertEquals('fallback', $timeout['status']);
         $this->assertStringContainsString('unavailable', strtolower($timeout['message']));
+    }
+
+    public function test_delivered_shipment_evaluates_delay_against_actual_arrival(): void
+    {
+        config(['cargotrace.delay_threshold_hours' => 12]);
+        $operator = User::factory()->create(['role' => 'operator']);
+        $trackingService = app(TrackingService::class);
+
+        $lateDeliveryTime = Carbon::parse($this->shipment->expected_arrival)->copy()->addHours(18);
+
+        $trackingService->addEvent($this->shipment, [
+            'event_type' => 'DELIVERED',
+            'status' => Shipment::STATUS_DELIVERED,
+            'location_name' => 'Port of Los Angeles',
+            'event_time' => $lateDeliveryTime,
+            'description' => 'Consignment discharged 18 hours after expected arrival.',
+        ], $operator);
+
+        $delivered = $this->shipment->fresh();
+        $evaluation = $this->etaService->explainDelay($delivered);
+
+        $this->assertTrue($delivered->is_delayed);
+        $this->assertEquals(18, $delivered->delay_hours);
+        $this->assertEquals('MEDIUM', $delivered->delay_severity);
+        $this->assertTrue($evaluation['exceeds_sla_threshold']);
+        $this->assertNotNull($evaluation['actual_arrival']);
+        $this->assertStringContainsString('actual delivery', $evaluation['reason']);
+
+        // Confirm on-time actual arrival overrides any earlier delay flag
+        $delivered->actual_arrival = Carbon::parse($delivered->expected_arrival)->copy()->subHours(2);
+        $onTimeEval = $this->etaService->evaluateDelay($delivered);
+
+        $this->assertFalse($onTimeEval['is_delayed']);
+        $this->assertEquals(0, $onTimeEval['delay_hours']);
+        $this->assertEquals('NONE', $onTimeEval['delay_severity']);
     }
 }

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\GeocodeLookupRequest;
 use App\Services\ExternalGeocodingService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class GeocodeApiController extends Controller
 {
@@ -13,13 +13,9 @@ class GeocodeApiController extends Controller
         protected ExternalGeocodingService $geocodingService
     ) {}
 
-    public function lookup(Request $request): JsonResponse
+    public function lookup(GeocodeLookupRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'q' => ['required', 'string', 'min:2', 'max:150'],
-        ]);
-
-        $result = $this->geocodingService->geocode($validated['q']);
+        $result = $this->geocodingService->geocode($request->validated()['q']);
 
         return response()->json([
             'success' => $result['status'] === 'success',

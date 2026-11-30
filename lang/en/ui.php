@@ -18,6 +18,7 @@ return [
         'users_roles' => 'Users & Roles',
         'audit_logs' => 'Audit Logs',
         'public_portal' => 'Public Portal',
+        'api_docs' => 'REST API',
         'settings' => 'Settings',
         'promo_title' => 'Global Auto Fleet',
         'promo_subtitle' => 'Ro-Ro Sea • Air Charter • EV Safe',

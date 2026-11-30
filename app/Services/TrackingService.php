@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Location;
 use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\TrackingEvent;
@@ -46,6 +47,14 @@ class TrackingService
             throw ValidationException::withMessages([
                 'status' => ["Invalid status transition from '{$shipment->status}' to '{$targetStatus}'. Allowed transitions: [{$allowed}]."],
             ]);
+        }
+
+        if ((empty($data['latitude']) || empty($data['longitude'])) && ! empty($data['location_id'])) {
+            $location = Location::find($data['location_id']);
+            if ($location) {
+                $data['latitude'] = $location->latitude;
+                $data['longitude'] = $location->longitude;
+            }
         }
 
         return DB::transaction(function () use ($shipment, $data, $actor, $eventTime, $targetStatus, $isTransitioning) {

@@ -18,6 +18,9 @@ class EtaService
         $estimated = $shipment->estimated_arrival
             ? Carbon::parse($shipment->estimated_arrival)
             : $expected->copy();
+        $actualArrival = $shipment->actual_arrival
+            ? Carbon::parse($shipment->actual_arrival)
+            : null;
 
         $thresholdHours = (int) config('cargotrace.delay_threshold_hours', 12);
         $lowMaxHours = (int) config('cargotrace.delay_severity_thresholds.low_max_hours', 6);
@@ -28,7 +31,15 @@ class EtaService
         $severity = 'NONE';
         $reason = 'Shipment is on schedule (estimated arrival is within expected baseline).';
 
-        if ($estimated->greaterThan($expected)) {
+        if ($shipment->status === Shipment::STATUS_DELIVERED && $actualArrival !== null) {
+            if ($actualArrival->greaterThan($expected)) {
+                $delayHours = (int) ceil($expected->diffInMinutes($actualArrival) / 60);
+                $isDelayed = $delayHours > 0;
+                $estimated = $actualArrival->copy();
+            } else {
+                $reason = 'Shipment delivered on schedule (actual arrival met or beat expected baseline).';
+            }
+        } elseif ($estimated->greaterThan($expected)) {
             $delayHours = (int) ceil($expected->diffInMinutes($estimated) / 60);
             $isDelayed = $delayHours > 0;
         } elseif (! $shipment->isTerminal() && now()->greaterThan($expected)) {
@@ -38,15 +49,19 @@ class EtaService
         }
 
         if ($isDelayed) {
+            $basis = ($shipment->status === Shipment::STATUS_DELIVERED && $actualArrival !== null)
+                ? 'actual delivery'
+                : 'estimated arrival';
+
             if ($delayHours <= $lowMaxHours) {
                 $severity = 'LOW';
-                $reason = "Minor operational variance (+{$delayHours}h vs expected arrival; LOW tier <= {$lowMaxHours}h).";
+                $reason = "Minor operational variance (+{$delayHours}h on {$basis} vs expected arrival; LOW tier <= {$lowMaxHours}h).";
             } elseif ($delayHours <= $mediumMaxHours) {
                 $severity = 'MEDIUM';
-                $reason = "Moderate transit delay (+{$delayHours}h vs expected arrival; MEDIUM tier >{$lowMaxHours}h-{$mediumMaxHours}h).";
+                $reason = "Moderate transit delay (+{$delayHours}h on {$basis} vs expected arrival; MEDIUM tier >{$lowMaxHours}h-{$mediumMaxHours}h).";
             } else {
                 $severity = 'HIGH';
-                $reason = "Critical transit delay (+{$delayHours}h vs expected arrival; HIGH tier >{$mediumMaxHours}h).";
+                $reason = "Critical transit delay (+{$delayHours}h on {$basis} vs expected arrival; HIGH tier >{$mediumMaxHours}h).";
             }
 
             if ($delayHours > $thresholdHours) {
@@ -66,6 +81,7 @@ class EtaService
             ],
             'expected_arrival' => $expected->toIso8601String(),
             'estimated_arrival' => $estimated->toIso8601String(),
+            'actual_arrival' => $actualArrival?->toIso8601String(),
             'reason' => $reason,
         ];
     }

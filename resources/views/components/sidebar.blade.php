@@ -80,6 +80,12 @@
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#BAC8AF]/70 group-hover:text-white transition shrink-0"></i>
         </a>
 
+        <a href="{{ route('api_docs.index') }}"
+           class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition duration-200 {{ request()->routeIs('api_docs.*') ? 'bg-[#BAC8AF] text-[#283B2D] font-semibold shadow-xs' : 'text-white/90 hover:text-white hover:bg-[#405747]' }}">
+            <i data-lucide="code-2" class="w-4 h-4 shrink-0 {{ request()->routeIs('api_docs.*') ? 'text-[#283B2D]' : 'text-[#BAC8AF]' }}"></i>
+            <span class="truncate">{{ __('ui.nav.api_docs') }}</span>
+        </a>
+
         <a href="{{ route('settings.index') }}"
            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition duration-200 {{ request()->routeIs('settings.*') ? 'bg-[#BAC8AF] text-[#283B2D] font-semibold shadow-xs' : 'text-white/90 hover:text-white hover:bg-[#405747]' }}">
             <i data-lucide="settings" class="w-4 h-4 shrink-0 {{ request()->routeIs('settings.*') ? 'text-[#283B2D]' : 'text-[#BAC8AF]' }}"></i>
@@ -151,6 +157,9 @@
         <div class="px-2.5 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#BAC8AF]/70">System</div>
         <a href="{{ route('tracking.public') }}" target="_blank" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/90 hover:bg-[#405747]">
             <i data-lucide="globe" class="w-4 h-4"></i><span>{{ __('ui.nav.public_portal') }}</span>
+        </a>
+        <a href="{{ route('api_docs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ request()->routeIs('api_docs.*') ? 'bg-[#BAC8AF] text-[#283B2D] font-semibold' : 'text-white/90 hover:bg-[#405747]' }}">
+            <i data-lucide="code-2" class="w-4 h-4"></i><span>{{ __('ui.nav.api_docs') }}</span>
         </a>
         <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ request()->routeIs('settings.*') ? 'bg-[#BAC8AF] text-[#283B2D] font-semibold' : 'text-white/90 hover:bg-[#405747]' }}">
             <i data-lucide="settings" class="w-4 h-4"></i><span>{{ __('ui.nav.settings') }}</span>

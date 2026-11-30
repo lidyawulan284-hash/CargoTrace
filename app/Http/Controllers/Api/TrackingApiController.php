@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Location;
+use App\Http\Requests\Api\StoreTrackingEventRequest;
+use App\Http\Resources\LocationResource;
+use App\Http\Resources\TrackingEventResource;
 use App\Models\Shipment;
 use App\Services\TrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TrackingApiController extends Controller
 {
@@ -17,9 +20,7 @@ class TrackingApiController extends Controller
 
     public function index(Request $request, int|string $shipmentId): JsonResponse
     {
-        $user = $request->user();
-
-        $shipment = Shipment::with(['origin', 'destination'])->find($shipmentId);
+        $shipment = Shipment::with(['origin', 'destination', 'latestTrackingEvent'])->find($shipmentId);
         if (! $shipment) {
             return response()->json([
                 'success' => false,
@@ -27,12 +28,7 @@ class TrackingApiController extends Controller
             ], 404);
         }
 
-        if (! $user->can('view', $shipment)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden.',
-            ], 403);
-        }
+        Gate::authorize('view', $shipment);
 
         $events = $shipment->trackingEvents()
             ->with(['location', 'creator'])
@@ -44,35 +40,19 @@ class TrackingApiController extends Controller
             'data' => [
                 'shipment_number' => $shipment->shipment_number,
                 'current_status' => $shipment->status,
-                'is_delayed' => $shipment->is_delayed,
-                'delay_hours' => $shipment->delay_hours,
+                'is_delayed' => (bool) $shipment->is_delayed,
+                'delay_hours' => (int) $shipment->delay_hours,
                 'delay_severity' => $shipment->delay_severity,
-                'origin' => [
-                    'id' => $shipment->origin?->id,
-                    'name' => $shipment->origin?->name,
-                    'city' => $shipment->origin?->city,
-                    'country' => $shipment->origin?->country,
-                    'latitude' => (float) $shipment->origin?->latitude,
-                    'longitude' => (float) $shipment->origin?->longitude,
-                ],
-                'destination' => [
-                    'id' => $shipment->destination?->id,
-                    'name' => $shipment->destination?->name,
-                    'city' => $shipment->destination?->city,
-                    'country' => $shipment->destination?->country,
-                    'latitude' => (float) $shipment->destination?->latitude,
-                    'longitude' => (float) $shipment->destination?->longitude,
-                ],
+                'origin' => $shipment->origin ? new LocationResource($shipment->origin) : null,
+                'destination' => $shipment->destination ? new LocationResource($shipment->destination) : null,
                 'current_coordinates' => $shipment->getCurrentCoordinates(),
-                'events' => $events,
+                'events' => TrackingEventResource::collection($events),
             ],
         ]);
     }
 
-    public function store(Request $request, int|string $shipmentId): JsonResponse
+    public function store(StoreTrackingEventRequest $request, int|string $shipmentId): JsonResponse
     {
-        $user = $request->user();
-
         $shipment = Shipment::find($shipmentId);
         if (! $shipment) {
             return response()->json([
@@ -81,39 +61,15 @@ class TrackingApiController extends Controller
             ], 404);
         }
 
-        if (! $user->can('update', $shipment)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden. Only Operators and Admins can add tracking events.',
-            ], 403);
-        }
+        Gate::authorize('update', $shipment);
 
-        $validated = $request->validate([
-            'event_type' => ['required', 'string', 'max:50'],
-            'status' => ['required', 'string', 'in:CREATED,BOOKED,PICKED_UP,IN_TRANSIT,DELIVERED,CANCELLED'],
-            'location_name' => ['required', 'string', 'max:150'],
-            'location_id' => ['nullable', 'exists:locations,id'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'event_time' => ['required', 'date'],
-            'description' => ['required', 'string'],
-            'is_exception' => ['nullable', 'boolean'],
-        ]);
-
-        if ((empty($validated['latitude']) || empty($validated['longitude'])) && ! empty($validated['location_id'])) {
-            $loc = Location::find($validated['location_id']);
-            if ($loc) {
-                $validated['latitude'] = $loc->latitude;
-                $validated['longitude'] = $loc->longitude;
-            }
-        }
-
-        $event = $this->trackingService->addEvent($shipment, $validated, $user);
+        $event = $this->trackingService->addEvent($shipment, $request->validated(), $request->user());
+        $event->load(['location', 'creator']);
 
         return response()->json([
             'success' => true,
             'message' => 'Tracking event logged successfully.',
-            'data' => $event,
+            'data' => new TrackingEventResource($event),
         ], 201);
     }
 }

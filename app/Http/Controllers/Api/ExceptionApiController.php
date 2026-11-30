@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreShipmentExceptionRequest;
+use App\Http\Requests\Api\UpdateShipmentExceptionRequest;
+use App\Http\Resources\ShipmentExceptionResource;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Services\ExceptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ExceptionApiController extends Controller
 {
@@ -17,8 +21,6 @@ class ExceptionApiController extends Controller
 
     public function index(Request $request, int|string $shipmentId): JsonResponse
     {
-        $user = $request->user();
-
         $shipment = Shipment::find($shipmentId);
         if (! $shipment) {
             return response()->json([
@@ -27,12 +29,7 @@ class ExceptionApiController extends Controller
             ], 404);
         }
 
-        if (! $user->can('view', $shipment)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden.',
-            ], 403);
-        }
+        Gate::authorize('view', $shipment);
 
         $exceptions = $shipment->exceptions()
             ->with(['resolver', 'trackingEvent'])
@@ -40,14 +37,12 @@ class ExceptionApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $exceptions,
+            'data' => ShipmentExceptionResource::collection($exceptions),
         ]);
     }
 
-    public function store(Request $request, int|string $shipmentId): JsonResponse
+    public function store(StoreShipmentExceptionRequest $request, int|string $shipmentId): JsonResponse
     {
-        $user = $request->user();
-
         $shipment = Shipment::find($shipmentId);
         if (! $shipment) {
             return response()->json([
@@ -56,35 +51,20 @@ class ExceptionApiController extends Controller
             ], 404);
         }
 
-        if (! $user->can('manageExceptions', $shipment)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden. Only Operators and Admins can log exceptions.',
-            ], 403);
-        }
+        Gate::authorize('manageExceptions', $shipment);
 
-        $validated = $request->validate([
-            'exception_type' => ['required', 'string', 'in:'.implode(',', ShipmentException::TYPES)],
-            'severity' => ['required', 'string', 'in:LOW,MEDIUM,HIGH,CRITICAL'],
-            'description' => ['required', 'string'],
-            'delay_impact_hours' => ['nullable', 'integer', 'min:0'],
-            'tracking_event_id' => ['nullable', 'exists:tracking_events,id'],
-            'detected_at' => ['nullable', 'date'],
-        ]);
-
-        $exception = $this->exceptionService->createException($shipment, $validated, $user);
+        $exception = $this->exceptionService->createException($shipment, $request->validated(), $request->user());
+        $exception->load(['resolver', 'trackingEvent']);
 
         return response()->json([
             'success' => true,
             'message' => 'Shipment exception recorded successfully.',
-            'data' => $exception,
+            'data' => new ShipmentExceptionResource($exception),
         ], 201);
     }
 
-    public function resolve(Request $request, int|string $id): JsonResponse
+    public function resolve(UpdateShipmentExceptionRequest $request, int|string $id): JsonResponse
     {
-        $user = $request->user();
-
         $exception = ShipmentException::with('shipment')->find($id);
         if (! $exception) {
             return response()->json([
@@ -93,41 +73,18 @@ class ExceptionApiController extends Controller
             ], 404);
         }
 
-        if (! $user->can('manageExceptions', $exception->shipment)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden. Only Operators and Admins can manage exceptions.',
-            ], 403);
-        }
+        Gate::authorize('manageExceptions', $exception->shipment);
 
-        $targetStatus = $request->input('status', ShipmentException::STATUS_RESOLVED);
+        $validated = $request->validated();
+        $targetStatus = $validated['status'] ?? ShipmentException::STATUS_RESOLVED;
 
-        if ($targetStatus === ShipmentException::STATUS_INVESTIGATING) {
-            $validated = $request->validate([
-                'status' => ['required', 'in:INVESTIGATING'],
-                'resolution_notes' => ['nullable', 'string'],
-            ]);
-
-            $updated = $this->exceptionService->updateStatus($exception, ShipmentException::STATUS_INVESTIGATING, $validated, $user);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Exception marked as INVESTIGATING.',
-                'data' => $updated,
-            ]);
-        }
-
-        $validated = $request->validate([
-            'status' => ['sometimes', 'in:RESOLVED'],
-            'resolution_notes' => ['required', 'string', 'min:5'],
-        ]);
-
-        $updated = $this->exceptionService->resolveException($exception, $validated, $user);
+        $updated = $this->exceptionService->updateStatus($exception, $targetStatus, $validated, $request->user());
+        $updated->load(['resolver', 'trackingEvent']);
 
         return response()->json([
             'success' => true,
-            'message' => 'Exception marked as RESOLVED.',
-            'data' => $updated,
+            'message' => "Exception marked as {$targetStatus}.",
+            'data' => new ShipmentExceptionResource($updated),
         ]);
     }
 }

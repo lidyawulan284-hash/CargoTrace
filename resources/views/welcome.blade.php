@@ -129,12 +129,23 @@
                 </div>
 
                 <!-- Demo Role Bar -->
-                <div class="pt-4 border-t border-white/15 flex flex-wrap items-center gap-2.5 text-xs">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#BAC8AF]">{{ __('ui.public.demo_ribbon_title') }}:</span>
-                    <a href="{{ route('demo.login', 'admin') }}" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition">Admin</a>
-                    <a href="{{ route('demo.login', 'operator') }}" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition">Operator</a>
-                    <a href="{{ route('demo.login', 'customer') }}" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#D8C5AD] font-semibold border border-white/15 transition">{{ __('ui.roles.customer') }}</a>
-                </div>
+                @if(config('cargotrace.demo_login_enabled', true))
+                    <div class="pt-4 border-t border-white/15 flex flex-wrap items-center gap-2.5 text-xs">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#BAC8AF]">{{ __('ui.public.demo_ribbon_title') }}:</span>
+                        <form method="POST" action="{{ route('demo.login', 'admin') }}" class="inline">
+                            @csrf
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition cursor-pointer">Admin</button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.login', 'operator') }}" class="inline">
+                            @csrf
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition cursor-pointer">Operator</button>
+                        </form>
+                        <form method="POST" action="{{ route('demo.login', 'customer') }}" class="inline">
+                            @csrf
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#D8C5AD] font-semibold border border-white/15 transition cursor-pointer">{{ __('ui.roles.customer') }}</button>
+                        </form>
+                    </div>
+                @endif
             </div>
         </div>
     </section>

@@ -14,6 +14,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ShipmentService
 {
@@ -123,6 +124,19 @@ class ShipmentService
      */
     public function updateShipment(Shipment $shipment, array $data): Shipment
     {
+        $effectiveDeparture = isset($data['expected_departure'])
+            ? Carbon::parse($data['expected_departure'])
+            : Carbon::parse($shipment->expected_departure);
+        $effectiveArrival = isset($data['expected_arrival'])
+            ? Carbon::parse($data['expected_arrival'])
+            : Carbon::parse($shipment->expected_arrival);
+
+        if ($effectiveArrival->lessThanOrEqualTo($effectiveDeparture)) {
+            throw ValidationException::withMessages([
+                'expected_arrival' => ['The expected arrival must be a date after expected departure.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($shipment, $data) {
             $oldValues = $shipment->only([
                 'carrier_id', 'cargo_type', 'total_weight_kg', 'total_volume_cbm',
@@ -244,10 +258,32 @@ class ShipmentService
 
         if (! empty($filters['origin_id'])) {
             $query->where('origin_id', $filters['origin_id']);
+        } elseif (! empty($filters['origin'])) {
+            $originFilter = trim((string) $filters['origin']);
+            if (is_numeric($originFilter)) {
+                $query->where('origin_id', (int) $originFilter);
+            } else {
+                $query->whereHas('origin', function (Builder $oq) use ($originFilter) {
+                    $oq->where('code', 'LIKE', "%{$originFilter}%")
+                        ->orWhere('city', 'LIKE', "%{$originFilter}%")
+                        ->orWhere('name', 'LIKE', "%{$originFilter}%");
+                });
+            }
         }
 
         if (! empty($filters['destination_id'])) {
             $query->where('destination_id', $filters['destination_id']);
+        } elseif (! empty($filters['destination'])) {
+            $destFilter = trim((string) $filters['destination']);
+            if (is_numeric($destFilter)) {
+                $query->where('destination_id', (int) $destFilter);
+            } else {
+                $query->whereHas('destination', function (Builder $dq) use ($destFilter) {
+                    $dq->where('code', 'LIKE', "%{$destFilter}%")
+                        ->orWhere('city', 'LIKE', "%{$destFilter}%")
+                        ->orWhere('name', 'LIKE', "%{$destFilter}%");
+                });
+            }
         }
 
         if (isset($filters['is_delayed']) && $filters['is_delayed'] !== '') {
